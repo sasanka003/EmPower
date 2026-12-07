@@ -1,0 +1,21 @@
+import "server-only";
+import type { z } from "zod";
+import { mutation, orgTag, type Mutation } from "@emlynk/core";
+import { requirePermission, type AuthContext } from "@emlynk/auth";
+import { audit, unwrap } from "@emlynk/auth/server";
+import type { create__Entity__Input } from "../domain";
+
+/** Use cases. Each authorizes itself, so it is safe from any transport (action, API, job). */
+export async function create__Entity__(ctx: AuthContext, input: z.output<typeof create__Entity__Input>): Promise<Mutation<{ id: string }>> {
+  requirePermission(ctx, "__key__.__entities__.manage");
+  const row = unwrap(
+    await ctx.db
+      .schema("__key__")
+      .from("__entities__")
+      .insert({ organization_id: ctx.org.id, name: input.name, created_by: ctx.user.id })
+      .select("id")
+      .single(),
+  );
+  await audit(ctx, { action: "__key__.__entity___created", entity: "__entity__", entityId: row.id, data: { name: input.name } });
+  return mutation({ id: row.id }, [orgTag(ctx.org.id, "__key__", "__entities__")]);
+}

@@ -1,0 +1,27 @@
+{
+  "name": "@emlynk/jobs",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./worker": "./src/worker.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@emlynk/core": "workspace:*",
+    "@emlynk/db": "workspace:*",
+    "@emlynk/module-kit": "workspace:*",
+    "server-only": "catalog:"
+  },
+  "devDependencies": {
+    "@emlynk/config": "workspace:*",
+    "@types/node": "^22",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

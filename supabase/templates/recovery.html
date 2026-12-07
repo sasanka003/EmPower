@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<body style="margin:0;padding:0;background:#eceef1;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eceef1;padding:32px 12px;">
+    <tr><td align="center">
+      <table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;width:100%;background:#ffffff;border-radius:12px;overflow:hidden;">
+        <tr><td style="background:#1f242b;padding:22px 32px;font-family:Montserrat,'Segoe UI',Helvetica,Arial,sans-serif;font-size:18px;font-weight:700;letter-spacing:0.08em;color:#ffffff;">EMPOWER</td></tr>
+        <tr><td style="padding:32px;font-family:Inter,'Segoe UI',Helvetica,Arial,sans-serif;font-size:15px;line-height:1.6;color:#1f242b;">
+          <h1 style="margin:0 0 12px;font-family:Montserrat,'Segoe UI',Helvetica,Arial,sans-serif;font-size:20px;">Reset your password</h1>
+          <p style="margin:0 0 24px;">Someone asked to reset the password for this account. Choose a new one below.</p>
+          <table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="border-radius:8px;background:#1f242b;">
+            <a href="{{ .RedirectTo }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=recovery" style="display:inline-block;padding:12px 22px;font-weight:600;color:#ffffff;text-decoration:none;">Choose a new password</a>
+          </td></tr></table>
+          <p style="margin:24px 0 0;font-size:13px;color:#6b7280;">The link works once and expires in an hour. If you weren't expecting this email, you can ignore it.</p>
+        </td></tr>
+        <tr><td style="padding:16px 32px;border-top:1px solid #e5e7eb;font-family:Inter,'Segoe UI',Helvetica,Arial,sans-serif;font-size:12px;color:#9ca3af;">EMPOWER by EMLYNK</td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>

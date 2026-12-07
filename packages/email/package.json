@@ -1,0 +1,28 @@
+{
+  "name": "@emlynk/email",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./transport": "./src/transport.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@emlynk/core": "workspace:*",
+    "nodemailer": "^10.6.3",
+    "server-only": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@emlynk/config": "workspace:*",
+    "@types/node": "^22",
+    "@types/nodemailer": "^8.0.2",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

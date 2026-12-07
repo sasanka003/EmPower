@@ -1,0 +1,183 @@
+/* EMLYNK design system: drop-in app/globals.css for Next.js + Tailwind v4 + shadcn.
+   Merged from EmConnect and emlynk-talent. Anything not in those files is marked ADDED. */
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/* Matches descendants of .dark, not the .dark element itself. */
+@custom-variant dark (&:is(.dark *));
+
+/* Brand tokens shared with emlynk.com (dark slate + red accent). The workspace
+   uses the neutral shadcn tokens below; the sidebar, sign-in pages and
+   public-facing pages use the brand slate. */
+:root {
+  --brand-bg: #1f242b;
+  --brand-surface: #262c34;
+  --brand-border: #353c46;
+  --brand-text: #e5e7eb;
+  --brand-muted: #9ca3af;
+  --brand-accent: #ef4444;
+  /* ADDED: names for values that were hard-coded (hover:bg-red-600, the logo fills). */
+  --brand-accent-strong: #e7000b;
+  --logo-ink: #e7eaf1;
+  --logo-ink-on-light: #1f242b;
+  --logo-accent: #f0535b;
+  /* Surface layers: grey page, white cards, a wash one step darker for hover and
+     insets, then lines. --background is the page, so paint white with bg-card. */
+  --background: oklch(0.955 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.922 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.922 0 0);
+  --muted-foreground: oklch(0.439 0 0);
+  --accent: oklch(0.922 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.87 0 0);
+  --input: oklch(0.667 0 0);
+  --ring: oklch(0.556 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --radius: 0.625rem;
+  /* Sidebar uses the brand's dark slate so it matches emlynk.com. */
+  --sidebar: var(--brand-bg);
+  --sidebar-foreground: var(--brand-text);
+  --sidebar-primary: var(--brand-accent);
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #2c333c;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: var(--brand-border);
+  --sidebar-ring: var(--brand-accent);
+}
+
+@theme inline {
+  --color-brand-bg: var(--brand-bg);
+  --color-brand-surface: var(--brand-surface);
+  --color-brand-border: var(--brand-border);
+  --color-brand-text: var(--brand-text);
+  --color-brand-muted: var(--brand-muted);
+  --color-brand-accent: var(--brand-accent);
+  --color-brand-accent-strong: var(--brand-accent-strong);
+  --font-sans: var(--font-sans);
+  --font-display: var(--font-montserrat);
+  --font-heading: var(--font-montserrat);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+.dark {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  /* ADDED: was shadcn's default blue, oklch(0.488 0.243 264.376), which is off-brand. */
+  --sidebar-primary: var(--brand-accent);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  button:not(:disabled), [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  html {
+    @apply font-sans;
+  }
+}
+
+/* Rendered markdown (task descriptions, guidelines). Inherits text colour so it
+   works on both the light workspace and the dark brand surfaces. */
+.md-content {
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.md-content > * + * { margin-top: 0.85em; }
+.md-content h1 { font-size: 1.4em; font-weight: 700; }
+.md-content h2 { font-size: 1.2em; font-weight: 700; }
+.md-content h3 { font-size: 1.05em; font-weight: 600; }
+.md-content ul { list-style: disc; padding-left: 1.4em; }
+.md-content ol { list-style: decimal; padding-left: 1.4em; }
+.md-content li + li { margin-top: 0.3em; }
+.md-content a { color: var(--brand-accent); text-decoration: underline; text-underline-offset: 2px; }
+.md-content code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9em; padding: 0.1em 0.35em; border-radius: 4px; background: color-mix(in oklch, currentColor 10%, transparent); }
+.md-content pre { padding: 0.9em 1em; border-radius: 8px; overflow-x: auto; background: color-mix(in oklch, currentColor 8%, transparent); }
+.md-content pre code { padding: 0; background: none; }
+.md-content blockquote { border-left: 3px solid color-mix(in oklch, currentColor 25%, transparent); padding-left: 1em; opacity: 0.85; }
+.md-content table { width: 100%; border-collapse: collapse; font-size: 0.95em; }
+.md-content th, .md-content td { border: 1px solid color-mix(in oklch, currentColor 18%, transparent); padding: 0.4em 0.6em; text-align: left; }
+.md-content hr { border-color: color-mix(in oklch, currentColor 18%, transparent); }

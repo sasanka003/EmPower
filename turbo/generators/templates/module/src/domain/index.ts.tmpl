@@ -1,0 +1,14 @@
+import { z } from "zod";
+
+/**
+ * Pure rules and input schemas: no I/O, so they run anywhere, including the
+ * mobile app and unit tests.
+ */
+export function normalize__Entity__Name(name: string): string {
+  return name.trim().replace(/\s+/g, " ");
+}
+
+export const create__Entity__Input = z.object({
+  name: z.string().transform(normalize__Entity__Name).pipe(z.string().min(1, "Enter a name.").max(200)),
+});
+export type Create__Entity__Input = z.input<typeof create__Entity__Input>;

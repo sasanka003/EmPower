@@ -1,0 +1,6 @@
+@import "@emlynk/ui/globals.css";
+
+/* Workspace packages are symlinked into node_modules, which Tailwind doesn't
+   scan by default: point it at the source of the UI kit and every module. */
+@source "../../../packages/ui/src";
+@source "../../../packages/modules/*/src";

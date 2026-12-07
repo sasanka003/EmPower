@@ -1,0 +1,40 @@
+import { ClipboardList } from "lucide-react";
+import { can } from "@emlynk/auth";
+import { requirePageModule, requirePagePermission } from "@emlynk/auth/next";
+import { pageFromSearch, type RoutePageProps } from "@emlynk/core";
+import { EmptyState } from "@emlynk/ui/shell/empty-state";
+import { PageHeader } from "@emlynk/ui/shell/page-header";
+import { Pager } from "@emlynk/ui/shell/pager";
+import { Card, CardContent } from "@emlynk/ui/ui/card";
+import { list__Entities__ } from "../server/queries";
+import { Create__Entity__Form } from "./create-__entity__-form";
+
+export async function __Entities__Page({ params, searchParams }: RoutePageProps) {
+  const [{ org }, sp] = await Promise.all([params, searchParams]);
+  await requirePageModule(org, "__key__");
+  const ctx = await requirePagePermission(org, "__key__.__entities__.view");
+  const page = pageFromSearch(sp);
+  const items = await list__Entities__(ctx, page);
+  const canManage = can(ctx, "__key__.__entities__.manage");
+
+  return (
+    <>
+      <PageHeader title="__name__" description="__description__" />
+      {canManage && <Create__Entity__Form org={ctx.org.slug} />}
+      {items.items.length === 0 ? (
+        <EmptyState icon={ClipboardList} title="Nothing here yet" description={canManage ? "Add the first one above." : "Nothing has been added yet."} />
+      ) : (
+        <Card className="p-0">
+          <CardContent className="divide-y p-0">
+            {items.items.map((item) => (
+              <div key={item.id} className="px-4 py-3 text-sm">
+                {item.name}
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      )}
+      <Pager basePath={`/${ctx.org.slug}/__key__`} cursor={page.cursor} nextCursor={items.nextCursor} />
+    </>
+  );
+}

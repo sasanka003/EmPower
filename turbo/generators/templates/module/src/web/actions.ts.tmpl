@@ -1,0 +1,7 @@
+"use server";
+
+import { defineAction } from "@emlynk/auth/next";
+import { create__Entity__Input } from "../domain";
+import { create__Entity__ } from "../server/services";
+
+export const create__Entity__Action = defineAction(create__Entity__Input, create__Entity__);

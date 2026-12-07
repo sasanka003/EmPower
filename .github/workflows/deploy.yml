@@ -1,0 +1,119 @@
+name: Deploy
+
+# Ships EMPOWER: runs CI, applies database migrations, syncs the permission
+# catalogue, then deploys both apps to Vercel with the Vercel CLI.
+#
+#   push to main           → production
+#   Run workflow (manual)  → staging (any branch, Vercel preview) or production (main only)
+#
+# Nothing deploys until the repository variable DEPLOY_ENABLED is "true".
+# Setup: docs/deployment.md.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Where to deploy
+        type: choice
+        options: [staging, production]
+        default: staging
+
+concurrency:
+  group: deploy-${{ inputs.target || 'production' }}
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    name: CI
+    uses: ./.github/workflows/ci.yml
+
+  migrate:
+    name: Migrate database
+    needs: ci
+    if: vars.DEPLOY_ENABLED == 'true' && (inputs.target != 'production' || github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: ${{ inputs.target || 'production' }}
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      - name: Pending migrations
+        run: pnpm exec supabase db push --remote="$SUPABASE_DB_URL" --dry-run --yes
+
+      - name: Apply migrations
+        run: pnpm exec supabase db push --remote="$SUPABASE_DB_URL" --yes
+
+      - name: Sync the module and permission catalogue
+        run: pnpm catalogue:sync --push
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+
+  deploy:
+    name: Deploy ${{ matrix.app }}
+    needs: migrate
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - app: web
+            project_var: VERCEL_WEB_PROJECT_ID
+          - app: console
+            project_var: VERCEL_CONSOLE_PROJECT_ID
+    env:
+      VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ vars[matrix.project_var] }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      # staging deploys to Vercel's Preview environment, production to Production.
+      VERCEL_ENV: ${{ (inputs.target || 'production') == 'production' && 'production' || 'preview' }}
+      PROD_FLAG: ${{ (inputs.target || 'production') == 'production' && '--prod' || '' }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: npm install --global vercel@latest
+
+      - name: Pull project settings and environment variables
+        run: vercel pull --yes --environment="$VERCEL_ENV" --token="$VERCEL_TOKEN"
+
+      - name: Build
+        run: vercel build $PROD_FLAG --token="$VERCEL_TOKEN"
+
+      - name: Deploy
+        run: |
+          url=$(vercel deploy --prebuilt $PROD_FLAG --token="$VERCEL_TOKEN")
+          echo "### ${{ matrix.app }} → $url" >> "$GITHUB_STEP_SUMMARY"
+
+  verify:
+    name: Smoke test production
+    needs: deploy
+    if: (inputs.target || 'production') == 'production' && vars.APP_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: production
+    env:
+      APP_URL: ${{ vars.APP_URL }}
+      CONSOLE_URL: ${{ vars.CONSOLE_URL }}
+    steps:
+      - name: Staff app serves the login page
+        run: test "$(curl -s -o /dev/null -w '%{http_code}' "$APP_URL/login")" = 200
+      - name: Console serves the login page
+        if: env.CONSOLE_URL != ''
+        run: test "$(curl -s -o /dev/null -w '%{http_code}' "$CONSOLE_URL/login")" = 200
+      - name: Worker refuses calls without the secret
+        run: test "$(curl -s -o /dev/null -w '%{http_code}' -X POST "$APP_URL/api/jobs/run")" = 401

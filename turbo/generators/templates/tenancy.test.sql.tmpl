@@ -1,0 +1,42 @@
+-- __key__: tenant isolation and module gating for __key__.__entities__.
+begin;
+create extension if not exists pgtap with schema extensions;
+select plan(5);
+
+insert into auth.users (id, email) values
+  ('a0000000-0000-0000-0000-00000000000a', 'owner-a@__key__.test'),
+  ('b0000000-0000-0000-0000-00000000000b', 'owner-b@__key__.test');
+
+select platform.create_organization('__key__-a', 'A') as org_a \gset
+select platform.create_organization('__key__-b', 'B') as org_b \gset
+
+insert into identity.memberships (organization_id, user_id, role_id, status, email) values
+  (:'org_a', 'a0000000-0000-0000-0000-00000000000a', (select id from identity.roles where organization_id = :'org_a' and key = 'owner'), 'active', 'owner-a@__key__.test'),
+  (:'org_b', 'b0000000-0000-0000-0000-00000000000b', (select id from identity.roles where organization_id = :'org_b' and key = 'owner'), 'active', 'owner-b@__key__.test');
+
+insert into platform.org_modules (organization_id, module_key, enabled) values (:'org_a', '__key__', true), (:'org_b', '__key__', true);
+insert into __key__.__entities__ (organization_id, name) values (:'org_a', 'In A'), (:'org_b', 'In B');
+
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"a0000000-0000-0000-0000-00000000000a","role":"authenticated"}', true);
+
+select results_eq($$select name from __key__.__entities__$$, array['In A'], 'a member sees only their own organization''s rows');
+select throws_ok(
+  format($$insert into __key__.__entities__ (organization_id, name, created_by) values (%L, 'x', 'a0000000-0000-0000-0000-00000000000a')$$, :'org_b'),
+  '42501', null, 'cannot write into another organization');
+select lives_ok(
+  format($$insert into __key__.__entities__ (organization_id, name, created_by) values (%L, 'Mine', 'a0000000-0000-0000-0000-00000000000a')$$, :'org_a'),
+  'can write into their own organization');
+
+reset role;
+update platform.org_modules set enabled = false where organization_id = :'org_a' and module_key = '__key__';
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"a0000000-0000-0000-0000-00000000000a","role":"authenticated"}', true);
+
+select is_empty($$select 1 from __key__.__entities__$$, 'switching the module off hides its rows');
+select throws_ok(
+  format($$insert into __key__.__entities__ (organization_id, name, created_by) values (%L, 'x', 'a0000000-0000-0000-0000-00000000000a')$$, :'org_a'),
+  '42501', null, 'and blocks writes');
+
+select * from finish();
+rollback;

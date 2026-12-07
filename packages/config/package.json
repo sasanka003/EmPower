@@ -1,0 +1,28 @@
+{
+  "name": "@emlynk/config",
+  "version": "0.0.0",
+  "private": true,
+  "files": [
+    "tsconfig",
+    "vitest",
+    "next"
+  ],
+  "exports": {
+    "./tsconfig/base.json": "./tsconfig/base.json",
+    "./tsconfig/library.json": "./tsconfig/library.json",
+    "./tsconfig/nextjs.json": "./tsconfig/nextjs.json",
+    "./vitest": "./vitest/base.mjs",
+    "./next": "./next/base.mjs"
+  },
+  "peerDependencies": {
+    "next": "catalog:"
+  },
+  "peerDependenciesMeta": {
+    "next": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "next": "catalog:"
+  }
+}

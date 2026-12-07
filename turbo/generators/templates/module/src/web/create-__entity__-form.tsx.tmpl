@@ -1,0 +1,22 @@
+"use client";
+
+import { useRef } from "react";
+import { FieldError, SubmitButton, useActionForm } from "@emlynk/ui/forms";
+import { Input } from "@emlynk/ui/ui/input";
+import { create__Entity__Action } from "./actions";
+
+export function Create__Entity__Form({ org }: { org: string }) {
+  const ref = useRef<HTMLFormElement>(null);
+  const form = useActionForm(create__Entity__Action, org, { success: "Added", onSuccess: () => ref.current?.reset() });
+  return (
+    <form ref={ref} action={form.submit} className="flex flex-wrap items-start gap-2">
+      <div className="grid flex-1 gap-1">
+        <Input name="name" aria-label="Name" placeholder="Name" required maxLength={200} aria-describedby="name-error" />
+        <FieldError errors={form.fieldErrors} name="name" />
+      </div>
+      <SubmitButton pending={form.pending} pendingLabel="Adding…">
+        Add
+      </SubmitButton>
+    </form>
+  );
+}

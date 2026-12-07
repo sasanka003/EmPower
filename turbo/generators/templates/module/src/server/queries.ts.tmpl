@@ -1,0 +1,22 @@
+import "server-only";
+import { decodeCursor, toPage, type Page } from "@emlynk/core";
+import type { AuthContext } from "@emlynk/auth";
+import { unwrap } from "@emlynk/auth/server";
+
+export type __Entity__ = { id: string; name: string; createdAt: string };
+
+/** Newest first, a page at a time. RLS limits rows to orgs where the caller holds __key__.__entities__.view. */
+export async function list__Entities__(ctx: AuthContext, input: { cursor?: string; limit: number }): Promise<Page<__Entity__>> {
+  let query = ctx.db
+    .schema("__key__")
+    .from("__entities__")
+    .select("id, name, created_at")
+    .eq("organization_id", ctx.org.id)
+    .order("created_at", { ascending: false })
+    .order("id", { ascending: false })
+    .limit(input.limit + 1);
+  const after = decodeCursor(input.cursor);
+  if (after) query = query.or(`created_at.lt.${after.sort},and(created_at.eq.${after.sort},id.lt.${after.id})`);
+  const rows = unwrap(await query).map((r) => ({ id: r.id, name: r.name, createdAt: r.created_at }));
+  return toPage(rows, input.limit, (r) => ({ sort: r.createdAt, id: r.id }));
+}

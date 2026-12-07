@@ -1,0 +1,8 @@
+import type { Metadata } from "next";
+import { __Entities__Page } from "@emlynk/__key__/web";
+
+export const metadata: Metadata = { title: "__name__" };
+
+export default function Page(props: PageProps<"/[org]/__key__">) {
+  return <__Entities__Page {...props} />;
+}

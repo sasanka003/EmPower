@@ -1,0 +1,4 @@
+{
+  "extends": "@emlynk/config/tsconfig/library.json",
+  "include": ["src", "test"]
+}

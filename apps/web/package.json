@@ -1,0 +1,39 @@
+{
+  "name": "@emlynk/web",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev --port 3000",
+    "build": "next build",
+    "start": "next start --port 3000",
+    "typecheck": "next typegen && tsc --noEmit"
+  },
+  "dependencies": {
+    "@emlynk/auth": "workspace:*",
+    "@emlynk/core": "workspace:*",
+    "@emlynk/db": "workspace:*",
+    "@emlynk/identity": "workspace:*",
+    "@emlynk/jobs": "workspace:*",
+    "@emlynk/module-kit": "workspace:*",
+    "@emlynk/notify": "workspace:*",
+    "@emlynk/platform": "workspace:*",
+    "@emlynk/registry": "workspace:*",
+    "@emlynk/ui": "workspace:*",
+    "lucide-react": "catalog:",
+    "next": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "server-only": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@emlynk/config": "workspace:*",
+    "@tailwindcss/turbopack": "^4.3.5",
+    "@types/node": "^22",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "tailwindcss": "^4.3.5",
+    "typescript": "catalog:"
+  }
+}

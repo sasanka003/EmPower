@@ -1,0 +1,30 @@
+import { defineModule } from "@emlynk/module-kit";
+
+/** __name__: __description__ */
+export const __key__Manifest = defineModule({
+  key: "__key__",
+  name: "__name__",
+  description: "__description__",
+  tier: "optional",
+  dependsOn: [{ key: "identity" }],
+  permissions: [
+    { key: "__key__.__entities__.view", label: "See __entities__", description: "Open the __name__ module and read its __entities__." },
+    {
+      key: "__key__.__entities__.manage",
+      label: "Manage __entities__",
+      description: "Add and change __entities__.",
+      implies: ["__key__.__entities__.view"],
+    },
+  ],
+  nav: [
+    {
+      surface: "staff",
+      label: "__name__",
+      href: "__key__",
+      icon: "clipboard",
+      section: "Workspace",
+      order: 50,
+      requires: { anyPermission: ["__key__.__entities__.view"] },
+    },
+  ],
+});

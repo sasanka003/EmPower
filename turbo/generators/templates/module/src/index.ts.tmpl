@@ -1,0 +1,7 @@
+import "server-only";
+
+/**
+ * Public contract of the __key__ module: the only things other modules may
+ * import (and only if their manifest lists "__key__" in dependsOn).
+ */
+export { list__Entities__, type __Entity__ } from "./server/queries";

@@ -1,0 +1,12 @@
+import { describe, expect, it } from "vitest";
+import { create__Entity__Input, normalize__Entity__Name } from "../src/domain";
+
+describe("__key__ domain", () => {
+  it("tidies names", () => {
+    expect(normalize__Entity__Name("  Two   words ")).toBe("Two words");
+  });
+
+  it("rejects blank names", () => {
+    expect(create__Entity__Input.safeParse({ name: "   " }).success).toBe(false);
+  });
+});
