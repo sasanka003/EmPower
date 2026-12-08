@@ -26,6 +26,132 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"attempt_events": {
+                  Row: {
+                    "attempt_id": string,"created_at": string,"id": number,"occurred_at": string,"organization_id": string,"payload": NonNullable<Json>,"type": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "attempt_id": string,"created_at"?: string,"id"?: never,"occurred_at": string,"organization_id": string,"payload"?: NonNullable<Json>,"type": string
+                  }
+                  Update: {
+                    "attempt_id"?: string,"created_at"?: string,"id"?: never,"occurred_at"?: string,"organization_id"?: string,"payload"?: NonNullable<Json>,"type"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "attempt_events_attempt_id_fkey"
+      columns: ["attempt_id"]
+isOneToOne: false
+      referencedRelation: "attempts"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"attempts": {
+                  Row: {
+                    "ai_failed": boolean,"ai_pending": (string)[],"assessment_id": string,"candidate_id": string,"created_at": string,"deadline_at": string,"id": string,"max_score": number,"organization_id": string,"review_status": string,"reviewed_at": string | null,"reviewed_by": string | null,"started_at": string,"status": string,"submitted_at": string | null,"total_score": number | null,"updated_at": string,"user_agent": string | null,"version_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "ai_failed"?: boolean,"ai_pending"?: (string)[],"assessment_id": string,"candidate_id": string,"created_at"?: string,"deadline_at": string,"id"?: string,"max_score": number,"organization_id": string,"review_status"?: string,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"started_at"?: string,"status"?: string,"submitted_at"?: string | null,"total_score"?: number | null,"updated_at"?: string,"user_agent"?: string | null,"version_id": string
+                  }
+                  Update: {
+                    "ai_failed"?: boolean,"ai_pending"?: (string)[],"assessment_id"?: string,"candidate_id"?: string,"created_at"?: string,"deadline_at"?: string,"id"?: string,"max_score"?: number,"organization_id"?: string,"review_status"?: string,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"started_at"?: string,"status"?: string,"submitted_at"?: string | null,"total_score"?: number | null,"updated_at"?: string,"user_agent"?: string | null,"version_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "attempts_assessment_id_fkey"
+      columns: ["assessment_id"]
+isOneToOne: false
+      referencedRelation: "assessments"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "attempts_version_id_fkey"
+      columns: ["version_id"]
+isOneToOne: false
+      referencedRelation: "versions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"evaluations": {
+                  Row: {
+                    "attempt_id": string,"confidence": number | null,"created_at": string,"created_by": string | null,"feedback": string,"id": string,"injection_suspected": boolean,"model": string | null,"organization_id": string,"points": NonNullable<Json>,"prompt_version": string | null,"source": string,"task_id": string,"token_usage": Json | null,"total_marks": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "attempt_id": string,"confidence"?: number | null,"created_at"?: string,"created_by"?: string | null,"feedback"?: string,"id"?: string,"injection_suspected"?: boolean,"model"?: string | null,"organization_id": string,"points"?: NonNullable<Json>,"prompt_version"?: string | null,"source": string,"task_id": string,"token_usage"?: Json | null,"total_marks": number
+                  }
+                  Update: {
+                    "attempt_id"?: string,"confidence"?: number | null,"created_at"?: string,"created_by"?: string | null,"feedback"?: string,"id"?: string,"injection_suspected"?: boolean,"model"?: string | null,"organization_id"?: string,"points"?: NonNullable<Json>,"prompt_version"?: string | null,"source"?: string,"task_id"?: string,"token_usage"?: Json | null,"total_marks"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "evaluations_attempt_id_fkey"
+      columns: ["attempt_id"]
+isOneToOne: false
+      referencedRelation: "attempts"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"invites": {
+                  Row: {
+                    "assessment_id": string,"candidate_id": string,"created_at": string,"id": string,"invited_by": string | null,"organization_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "assessment_id": string,"candidate_id": string,"created_at"?: string,"id"?: string,"invited_by"?: string | null,"organization_id": string
+                  }
+                  Update: {
+                    "assessment_id"?: string,"candidate_id"?: string,"created_at"?: string,"id"?: string,"invited_by"?: string | null,"organization_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "invites_assessment_id_fkey"
+      columns: ["assessment_id"]
+isOneToOne: false
+      referencedRelation: "assessments"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"response_files": {
+                  Row: {
+                    "attempt_id": string,"confirmed": boolean,"created_at": string,"file_id": string,"organization_id": string,"task_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "attempt_id": string,"confirmed"?: boolean,"created_at"?: string,"file_id": string,"organization_id": string,"task_id": string
+                  }
+                  Update: {
+                    "attempt_id"?: string,"confirmed"?: boolean,"created_at"?: string,"file_id"?: string,"organization_id"?: string,"task_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "response_files_attempt_id_fkey"
+      columns: ["attempt_id"]
+isOneToOne: false
+      referencedRelation: "attempts"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"responses": {
+                  Row: {
+                    "answers": NonNullable<Json>,"attempt_id": string,"body": string,"organization_id": string,"task_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "answers"?: NonNullable<Json>,"attempt_id": string,"body"?: string,"organization_id": string,"task_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "answers"?: NonNullable<Json>,"attempt_id"?: string,"body"?: string,"organization_id"?: string,"task_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "responses_attempt_id_fkey"
+      columns: ["attempt_id"]
+isOneToOne: false
+      referencedRelation: "attempts"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"versions": {
                   Row: {
                     "assessment_id": string,"id": string,"number": number,"organization_id": string,"published_at": string,"published_by": string | null,"snapshot": NonNullable<Json>
@@ -52,10 +178,31 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "publish_version":
+            "finish_ai_task":
+{ Args: { "p_attempt_id": string,"p_failed": boolean,"p_task_id": string }; Returns: undefined
+                           },
+"grace_seconds":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
+"publish_version":
 { Args: { "p_assessment_id": string,"p_revision": number,"p_snapshot": Json }; Returns: {
               "version_id": string,"version_number": number
             }[]
+                           },
+"request_ai_scores":
+{ Args: { "p_attempt_id": string,"p_task_ids": (string)[] }; Returns: undefined
+                           },
+"save_response":
+{ Args: { "p_answers": Json,"p_attempt_id": string,"p_body": string,"p_candidate_id": string,"p_task_id": string }; Returns: undefined
+                           },
+"start_attempt":
+{ Args: { "p_assessment_id": string,"p_candidate_id": string,"p_org": string,"p_user_agent"?: string }; Returns: string
+                           },
+"submit_attempt":
+{ Args: { "p_attempt_id": string,"p_auto": boolean }; Returns: boolean
+                           },
+"writable_attempt":
+{ Args: { "p_attempt_id": string,"p_candidate_id": string }; Returns: string
                            }
           }
           Enums: {
@@ -280,6 +427,38 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"kit_imports": {
+                  Row: {
+                    "error": string | null,"finished_at": string | null,"kit_id": string,"module_key": string,"organization_id": string,"requested_at": string,"requested_by": string | null,"status": string,"summary": NonNullable<Json>
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "error"?: string | null,"finished_at"?: string | null,"kit_id": string,"module_key": string,"organization_id": string,"requested_at"?: string,"requested_by"?: string | null,"status"?: string,"summary"?: NonNullable<Json>
+                  }
+                  Update: {
+                    "error"?: string | null,"finished_at"?: string | null,"kit_id"?: string,"module_key"?: string,"organization_id"?: string,"requested_at"?: string,"requested_by"?: string | null,"status"?: string,"summary"?: NonNullable<Json>
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "kit_imports_kit_id_fkey"
+      columns: ["kit_id"]
+isOneToOne: false
+      referencedRelation: "starter_kits"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "kit_imports_module_key_fkey"
+      columns: ["module_key"]
+isOneToOne: false
+      referencedRelation: "modules"
+      referencedColumns: ["key"]
+    },{
+      foreignKeyName: "kit_imports_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"modules": {
                   Row: {
                     "depends_on": (string)[],"description": string,"key": string,"name": string,"tier": string,"updated_at": string
@@ -388,13 +567,30 @@ isOneToOne: false
       referencedColumns: ["key"]
     }
                   ]
+                },"starter_kits": {
+                  Row: {
+                    "content": NonNullable<Json>,"description": string,"exported_at": string | null,"format": number,"id": string,"key": string,"loaded_at": string,"name": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "content": NonNullable<Json>,"description"?: string,"exported_at"?: string | null,"format": number,"id"?: string,"key": string,"loaded_at"?: string,"name": string
+                  }
+                  Update: {
+                    "content"?: NonNullable<Json>,"description"?: string,"exported_at"?: string | null,"format"?: number,"id"?: string,"key"?: string,"loaded_at"?: string,"name"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 }
           }
           Views: {
             [_ in never]: never
           }
           Functions: {
-            "create_organization":
+            "apply_starter_kit":
+{ Args: { "p_actor": string,"p_kit": string,"p_org": string }; Returns: (string)[]
+                           },
+"create_organization":
 { Args: { "p_country"?: string,"p_name": string,"p_slug": string,"p_time_zone"?: string }; Returns: string
                            },
 "set_org_module":

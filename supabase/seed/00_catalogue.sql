@@ -53,6 +53,8 @@ $catalogue$[
     "tier": "optional",
     "dependsOn": [
       "platform",
+      "identity",
+      "notify",
       "files",
       "talent"
     ]
@@ -126,6 +128,36 @@ $catalogue$[
       "assessments.assessments.view"
     ],
     "position": 8
+  },
+  {
+    "key": "assessments.invites.manage",
+    "module": "assessments",
+    "label": "Invite candidates",
+    "description": "Invite candidates to take an assessment. Adding new candidates also needs Manage candidates.",
+    "implies": [
+      "assessments.assessments.view"
+    ],
+    "position": 9
+  },
+  {
+    "key": "assessments.submissions.view",
+    "module": "assessments",
+    "label": "See submissions",
+    "description": "Open candidates' answers, files, scores and activity.",
+    "implies": [
+      "assessments.assessments.view"
+    ],
+    "position": 10
+  },
+  {
+    "key": "assessments.submissions.review",
+    "module": "assessments",
+    "label": "Score submissions",
+    "description": "Score answers, run AI scoring again, and mark submissions reviewed.",
+    "implies": [
+      "assessments.submissions.view"
+    ],
+    "position": 11
   }
 ]$catalogue$::jsonb
 );

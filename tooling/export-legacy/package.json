@@ -1,0 +1,26 @@
+{
+  "name": "@emlynk/export-legacy",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "export": "tsx --env-file-if-exists=.env src/export.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@emlynk/assessments": "workspace:*",
+    "@emlynk/files": "workspace:*",
+    "@emlynk/identity": "workspace:*",
+    "@emlynk/platform": "workspace:*",
+    "@supabase/supabase-js": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@emlynk/config": "workspace:*",
+    "@types/node": "^22",
+    "tsx": "^4.23.0",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

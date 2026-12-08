@@ -33,8 +33,9 @@ Internal packages ship TypeScript source with no build step.
 
 - **Phase 0** (foundations) is done and committed on `main`.
 - **Phase 1** is in progress on branch `phase-1`, uncommitted:
-  - done: files, talent with the candidate portal, and the assessment builder;
-  - still to do: the assessment taking flow, finalization jobs, AI scoring, the legacy export and the EMLYNK starter kit import.
+  - done: files, talent with the candidate portal, the assessment builder, the taking flow, finalization jobs, scoring (automatic, Gemini, staff review) and markdown for candidates;
+  - starter kits (store, load, apply, per-module import) done; the legacy export is written but not yet run against the old database;
+  - the exit criterion passes except the Gemini step, blocked by the API key's quota.
 - **Phase 2** (hiring, interviews, mailbox) starts once Phase 1's exit criterion passes.
 
 ## Commands
@@ -51,7 +52,9 @@ pnpm db:test           # pgTAP
 pnpm db:types          # after a migration
 pnpm catalogue:sync    # after changing a manifest, then pnpm db:reset
 pnpm gen:module        # scaffold a module
-pnpm e2e               # Playwright; needs Supabase running, reuses a running dev server
+pnpm e2e               # Playwright; needs Supabase running, reuses running dev servers (staff and console)
+pnpm kit:load <folder> # load a starter kit (kit.json + files/) into the local database
+pnpm --filter @emlynk/export-legacy export   # old system → starter kit; needs tooling/export-legacy/.env
 ```
 
 One package or one test:

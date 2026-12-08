@@ -106,6 +106,16 @@ export async function sendPortalInvite(input: { orgId: string; candidateId: stri
   }
 }
 
+/**
+ * Name and email for a message to the candidate, for other modules' background
+ * jobs (they have no staff context). Callers have a record that names the
+ * candidate in this organization; never pass an id from a browser.
+ */
+export async function candidateContact(orgId: string, candidateId: string): Promise<{ firstName: string; lastName: string; email: string } | null> {
+  const row = await candidateById(orgId, candidateId);
+  return row ? { firstName: row.first_name, lastName: row.last_name, email: row.email } : null;
+}
+
 export type Activation = {
   candidate: { id: string; firstName: string; lastName: string; email: string };
   /** The email already has an account (staff elsewhere, or a candidate of another org): sign in to link it. */

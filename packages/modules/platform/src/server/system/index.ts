@@ -217,3 +217,5 @@ export async function getPublicOrg(slug: string): Promise<PublicOrg | null> {
     modules: [...new Set([...unwrap(kernel).map((m) => m.key), ...unwrap(enabled).map((m) => m.module_key)])],
   };
 }
+
+export * from "./starter-kits";

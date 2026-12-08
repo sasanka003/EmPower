@@ -175,3 +175,10 @@ export function objectPath(input: { orgId: string; module: string; scope: readon
   if (bad !== undefined) throw new Error(`Unsafe storage path segment: ${JSON.stringify(bad)}`);
   return `org/${parts.join("/")}/${input.uniqueId}-${safeFileName(input.fileName)}`;
 }
+
+/** Where a starter kit's file lives. Kits belong to no organization; their files are copied into one on import. */
+export function kitFilePath(kitId: string, fileId: string): string {
+  const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  if (!uuid.test(kitId) || !uuid.test(fileId)) throw new Error("Kit and file ids must be UUIDs.");
+  return `starter-kits/${kitId}/${fileId}`;
+}

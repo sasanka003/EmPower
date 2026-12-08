@@ -16,11 +16,15 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
+    "@emlynk/ai": "workspace:*",
     "@emlynk/auth": "workspace:*",
     "@emlynk/core": "workspace:*",
     "@emlynk/db": "workspace:*",
+    "@emlynk/email": "workspace:*",
     "@emlynk/files": "workspace:*",
+    "@emlynk/identity": "workspace:*",
     "@emlynk/module-kit": "workspace:*",
+    "@emlynk/notify": "workspace:*",
     "@emlynk/platform": "workspace:*",
     "@emlynk/talent": "workspace:*",
     "@emlynk/ui": "workspace:*",

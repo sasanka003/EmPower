@@ -58,7 +58,7 @@ export const rubricPointSchema = z.object({
   id,
   description: text(1000),
   marks: marks.default(1),
-  /** A must-have: missing it caps the task's score in review. */
+  /** A must-have: highlighted for reviewers and the AI grader. It doesn't change the arithmetic. */
   required: z.boolean().default(false),
 });
 
@@ -177,4 +177,25 @@ export function referencedImageIds(draft: Draft): Set<string> {
 /** Files the draft keeps (materials and images), e.g. to copy them with a duplicate. */
 export function draftFileIds(draft: Draft): string[] {
   return [...draft.images.map((i) => i.fileId), ...draft.tasks.flatMap((t) => t.materials.map((m) => m.fileId))];
+}
+
+/** Swaps file ids (`map`: old → new), including `image:<id>` references in markdown. Ids not in the map stay. */
+export function remapDraftFiles(draft: Draft, map: ReadonlyMap<string, string>): Draft {
+  const swap = (id: string) => map.get(id) ?? map.get(id.toLowerCase()) ?? id;
+  const markdown = (md: string) => md.replace(/image:([0-9a-f-]{36})/gi, (_, id: string) => `image:${swap(id.toLowerCase())}`);
+  return {
+    ...draft,
+    guidelinesMd: markdown(draft.guidelinesMd),
+    images: draft.images.map((i) => ({ ...i, fileId: swap(i.fileId) })),
+    tasks: draft.tasks.map((t) => ({
+      ...t,
+      descriptionMd: markdown(t.descriptionMd),
+      materials: t.materials.map((m) => ({ ...m, fileId: swap(m.fileId) })),
+      questions: t.questions.map((q) => ({
+        ...q,
+        images: q.images.map((i) => ({ ...i, id: swap(i.id) })),
+        options: q.options.map((o) => ({ ...o, imageId: o.imageId ? swap(o.imageId) : null })),
+      })),
+    })),
+  };
 }

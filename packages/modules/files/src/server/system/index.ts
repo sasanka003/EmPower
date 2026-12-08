@@ -4,7 +4,7 @@ import { AppError } from "@emlynk/core";
 import { createServiceClient } from "@emlynk/db/service";
 import { unwrap } from "@emlynk/auth/server";
 import { enqueue } from "@emlynk/jobs";
-import { canonicalMime, kindForFile, matchesSignature, objectPath, uploadProblem } from "../../domain";
+import { canonicalMime, kindForFile, kitFilePath, matchesSignature, objectPath, uploadProblem } from "../../domain";
 
 /**
  * Files system code (service role). Other modules' system code calls these
@@ -170,6 +170,19 @@ export async function storeFile(input: {
       .single(),
   );
   return toFile(row);
+}
+
+/** Copies one of a starter kit's files into an organization (see kitFilePath). */
+export async function storeKitFile(input: {
+  kitId: string;
+  file: { id: string; fileName: string; mime: string };
+  orgId: string;
+  module: string;
+  scope: readonly string[];
+}): Promise<StoredFile> {
+  const { data, error } = await bucket().download(kitFilePath(input.kitId, input.file.id));
+  if (error || !data) throw AppError.internal(`The starter kit file "${input.file.fileName}" is missing from storage.`, error);
+  return storeFile({ orgId: input.orgId, module: input.module, scope: input.scope, fileName: input.file.fileName, mime: input.file.mime, bytes: new Uint8Array(await data.arrayBuffer()) });
 }
 
 /** Copies a ready file to a new scope (duplicating an assessment, applying a starter kit). */

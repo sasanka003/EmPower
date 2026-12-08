@@ -14,4 +14,5 @@ export {
   type PortalContext,
   type PortalResolution,
 } from "./server/portal";
+export { candidateContact, emailBrand, getPortalOrg } from "./server/system";
 export { fullName, tidyName, toE164 } from "./domain";

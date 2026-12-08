@@ -109,6 +109,32 @@ describe("worker", () => {
     expect(f.buried[0]).toMatchObject({ queue: "notify_email", error: "Error: smtp down" });
   });
 
+  it("claims only jobs that can finish in the run, and tells each its deadline", async () => {
+    const deadlines: number[] = [];
+    const registry = createRegistry([
+      defineModule({
+        key: "assessments",
+        name: "",
+        description: "",
+        tier: "optional",
+        dependsOn: [],
+        permissions: [],
+        jobs: [{ queue: "assessments_score", timeoutMs: 40_000, batchSize: 3, handler: async () => ({ default: async (_p, job) => void deadlines.push(job.deadline) }) }],
+      }),
+    ]);
+    const f = fakeQueues();
+    for (let i = 0; i < 3; i++) f.send("assessments_score", { i });
+    // 30 s is too little for one 40 s job: nothing is claimed.
+    await runWorker({ registry, db: f.db, budgetMs: 30_000 });
+    expect(deadlines).toHaveLength(0);
+    expect(f.q("assessments_score").every((m) => m.read_ct === 0)).toBe(true);
+
+    const start = Date.now();
+    await runWorker({ registry, db: f.db, budgetMs: 50_000 });
+    expect(deadlines).toHaveLength(3);
+    for (const d of deadlines) expect(d - start).toBeLessThanOrEqual(40_000 + 1_000);
+  });
+
   it("backs off exponentially, capped at an hour", () => {
     expect([1, 2, 3, 10, 20].map(backoffSeconds)).toEqual([30, 60, 120, 3600, 3600]);
   });

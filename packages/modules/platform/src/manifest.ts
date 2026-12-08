@@ -14,6 +14,8 @@ export const platformManifest = defineModule({
       description: "The organization's name, time zone, language and branding.",
     },
   ],
+  // An operator applied a starter kit: each module with a section imports it.
+  emits: ["platform.starter_kit_applied"],
   nav: [
     { surface: "staff", label: "Home", href: "", icon: "home", section: "Overview", order: 0 },
     {

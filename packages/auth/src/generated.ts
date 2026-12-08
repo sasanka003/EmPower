@@ -20,5 +20,8 @@ export const PERMISSION_KEYS = [
   "talent.candidates.manage",
   "assessments.assessments.view",
   "assessments.assessments.manage",
+  "assessments.invites.manage",
+  "assessments.submissions.view",
+  "assessments.submissions.review",
 ] as const;
 export type PermissionKey = (typeof PERMISSION_KEYS)[number];

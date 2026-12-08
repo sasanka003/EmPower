@@ -1,0 +1,114 @@
+{
+  "format": 1,
+  "key": "e2e-sample",
+  "name": "Sample starter kit (tests)",
+  "description": "A small kit the Playwright tests import.",
+  "source": "tooling/e2e/fixtures",
+  "exportedAt": null,
+  "files": [
+    {
+      "id": "e2e00000-0000-4000-8000-0000000000a1",
+      "fileName": "diagram.png",
+      "mime": "image/png",
+      "sizeBytes": 70,
+      "sha256": "6b7fa434f92a8b80aab02d9bf1a12e49ffcae424e4013a1c4f68b67e3d2bbcd0"
+    },
+    {
+      "id": "e2e00000-0000-4000-8000-0000000000a2",
+      "fileName": "brief.pdf",
+      "mime": "application/pdf",
+      "sizeBytes": 77,
+      "sha256": "56c2ac043c28d3543275a6f50b593a6beb0b6888ed8159ac02e3e7f4a32ccb26"
+    }
+  ],
+  "sections": {
+    "identity": {
+      "roles": [
+        {
+          "key": "kit_reviewer",
+          "name": "Kit reviewer",
+          "description": "Scores submissions.",
+          "permissions": [
+            "assessments.assessments.view",
+            "assessments.submissions.review",
+            "assessments.submissions.view",
+            "hiring.jobs.view"
+          ],
+          "legacyPermissions": [
+            "submissions.score"
+          ]
+        }
+      ]
+    },
+    "assessments": {
+      "assessments": [
+        {
+          "slug": "kit-support-engineer",
+          "title": "Support engineer (from kit)",
+          "draft": {
+            "description": "A short written task and one question.",
+            "guidelinesMd": "Work **alone**.\n\n![Diagram](image:e2e00000-0000-4000-8000-0000000000a1)",
+            "durationMinutes": 1,
+            "images": [
+              {
+                "fileId": "e2e00000-0000-4000-8000-0000000000a1",
+                "fileName": "diagram.png",
+                "mime": "image/png"
+              }
+            ],
+            "tasks": [
+              {
+                "id": "e2e00000-0000-4000-8000-0000000000b1",
+                "title": "Reply to a customer",
+                "descriptionMd": "Read the brief, then write your reply.",
+                "type": "long",
+                "writtenEnabled": true,
+                "rubric": [
+                  {
+                    "id": "e2e00000-0000-4000-8000-0000000000c1",
+                    "description": "Apologises and explains the next step",
+                    "marks": 5,
+                    "required": true
+                  }
+                ],
+                "materials": [
+                  {
+                    "fileId": "e2e00000-0000-4000-8000-0000000000a2",
+                    "fileName": "brief.pdf",
+                    "mime": "application/pdf",
+                    "sizeBytes": 77
+                  }
+                ]
+              },
+              {
+                "id": "e2e00000-0000-4000-8000-0000000000b2",
+                "title": "Quick check",
+                "type": "questions",
+                "writtenEnabled": false,
+                "questions": [
+                  {
+                    "id": "e2e00000-0000-4000-8000-0000000000d1",
+                    "kind": "mcq",
+                    "prompt": "Which status means a ticket is waiting on the customer?",
+                    "marks": 1,
+                    "options": [
+                      {
+                        "id": "e2e00000-0000-4000-8000-0000000000e1",
+                        "label": "Pending"
+                      },
+                      {
+                        "id": "e2e00000-0000-4000-8000-0000000000e2",
+                        "label": "Solved"
+                      }
+                    ],
+                    "correctOptionId": "e2e00000-0000-4000-8000-0000000000e1"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

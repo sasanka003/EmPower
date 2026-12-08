@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { LogOut } from "lucide-react";
 import { Button } from "@emlynk/ui/ui/button";
+import { Toaster } from "@emlynk/ui/ui/sonner";
 import type { PublicOrg } from "../../server/system";
 import { portalSignOut } from "../portal-actions";
 
@@ -57,6 +58,7 @@ export function PortalShell({
       </header>
       <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-10">{children}</main>
       <footer className="border-t border-brand-border py-6 text-center text-xs text-brand-muted">Powered by EMPOWER</footer>
+      <Toaster theme="dark" richColors position="top-center" />
     </div>
   );
 }

@@ -6,7 +6,10 @@ import { DELIVERIES_QUEUE, EVENTS_QUEUE } from "./index";
 
 type Message = { msg_id: number; read_ct: number; message: unknown };
 type Handler = (payload: unknown, job: JobContext) => Promise<void>;
-type QueuePlan = { queue: string; batchSize: number; maxAttempts: number; resolve: (message: unknown) => Promise<Handler | null> };
+type QueuePlan = { queue: string; batchSize: number; maxAttempts: number; timeoutMs: number; resolve: (message: unknown) => Promise<Handler | null> };
+
+/** How long one job may take unless its queue says otherwise. */
+export const DEFAULT_JOB_TIMEOUT_MS = 10_000;
 
 /** Seconds a claimed message stays hidden while it's being worked on. */
 const VISIBILITY_SECONDS = 120;
@@ -29,6 +32,7 @@ export function backoffSeconds(attempt: number): number {
  *   3. module queues       → run each queue's handler
  */
 export async function runWorker({ registry, db, budgetMs = 50_000 }: { registry: Registry; db: Db; budgetMs?: number }): Promise<WorkerReport> {
+  // Every job claimed must be able to finish by then.
   const deadline = Date.now() + budgetMs;
   const report: WorkerReport = { processed: 0, failed: 0, buried: 0, queues: {} };
 
@@ -37,6 +41,7 @@ export async function runWorker({ registry, db, budgetMs = 50_000 }: { registry:
       queue: EVENTS_QUEUE,
       batchSize: 50,
       maxAttempts: DEFAULT_MAX_ATTEMPTS,
+      timeoutMs: DEFAULT_JOB_TIMEOUT_MS,
       resolve: async () => async (message) => {
         const event = message as DomainEvent;
         for (const { module } of registry.subscribersOf(event.type)) {
@@ -48,6 +53,7 @@ export async function runWorker({ registry, db, budgetMs = 50_000 }: { registry:
       queue: DELIVERIES_QUEUE,
       batchSize: 20,
       maxAttempts: DEFAULT_MAX_ATTEMPTS,
+      timeoutMs: DEFAULT_JOB_TIMEOUT_MS,
       resolve: async (message) => {
         const { module, event } = message as { module: string; event: DomainEvent };
         const sub = registry.subscribersOf(event.type).find((s) => s.module === module);
@@ -61,6 +67,7 @@ export async function runWorker({ registry, db, budgetMs = 50_000 }: { registry:
         queue: j.queue,
         batchSize: j.batchSize ?? 10,
         maxAttempts: j.maxAttempts ?? DEFAULT_MAX_ATTEMPTS,
+        timeoutMs: j.timeoutMs ?? DEFAULT_JOB_TIMEOUT_MS,
         resolve: async () => (await j.handler()).default,
       }),
     ),
@@ -70,12 +77,14 @@ export async function runWorker({ registry, db, budgetMs = 50_000 }: { registry:
   while (didWork && Date.now() < deadline) {
     didWork = false;
     for (const plan of plans) {
-      if (Date.now() >= deadline) break;
-      const messages = await call<Message[]>(db, "claim", { p_queue: plan.queue, p_quantity: plan.batchSize, p_visibility_seconds: VISIBILITY_SECONDS });
+      // Claim only what can finish before the run ends; jobs run one after another.
+      const room = Math.floor((deadline - Date.now()) / plan.timeoutMs);
+      if (room < 1) continue;
+      const messages = await call<Message[]>(db, "claim", { p_queue: plan.queue, p_quantity: Math.min(plan.batchSize, room), p_visibility_seconds: VISIBILITY_SECONDS });
       if (!messages.length) continue;
       didWork = true;
       for (const m of messages) {
-        await runOne(db, plan, m, report);
+        await runOne(db, plan, m, report, Math.min(deadline, Date.now() + plan.timeoutMs));
       }
       report.queues[plan.queue] = (report.queues[plan.queue] ?? 0) + messages.length;
     }
@@ -83,8 +92,8 @@ export async function runWorker({ registry, db, budgetMs = 50_000 }: { registry:
   return report;
 }
 
-async function runOne(db: Db, plan: QueuePlan, m: Message, report: WorkerReport) {
-  const job: JobContext = { id: m.msg_id, attempt: m.read_ct };
+async function runOne(db: Db, plan: QueuePlan, m: Message, report: WorkerReport, jobDeadline: number) {
+  const job: JobContext = { id: m.msg_id, attempt: m.read_ct, deadline: jobDeadline };
   try {
     const handler = await plan.resolve(m.message);
     if (handler) await handler(m.message, job);

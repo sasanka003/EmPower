@@ -5,8 +5,8 @@ import { z } from "zod";
 import { getDb } from "@emlynk/auth/next";
 import { emailSchema, uuidSchema } from "@emlynk/core";
 import { inviteOwner } from "@emlynk/identity/system";
-import { createOrgInput } from "@emlynk/platform/domain";
-import { createOrganization, setOrgModule, setOrgStatus } from "@emlynk/platform/system";
+import { applyKitInput, createOrgInput } from "@emlynk/platform/domain";
+import { applyStarterKit, createOrganization, setOrgModule, setOrgStatus } from "@emlynk/platform/system";
 import type { FormState } from "@emlynk/ui/shell/auth-form";
 import { operatorAction } from "@/lib/operator";
 
@@ -38,3 +38,6 @@ export const inviteOwnerAction = operatorAction(
   z.object({ email: emailSchema, fullName: z.string().trim().min(1, "Enter their name.").max(120) }),
   (_op, orgId, input) => inviteOwner({ orgId: uuidSchema.parse(orgId), ...input }),
 );
+
+/** Queues each module's import of the kit; the worker does the importing. Returns the modules queued. */
+export const applyKitAction = operatorAction(applyKitInput, (op, orgId, input) => applyStarterKit(uuidSchema.parse(orgId), input.kitId, op.id));

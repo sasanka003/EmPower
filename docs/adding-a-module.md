@@ -79,6 +79,12 @@ Declare the dependency in the manifest (`dependsOn`) **and** in `package.json`, 
 
 Add a queue to the manifest's `jobs` (`<key>_<name>`, created in your migration with `select pgmq.create('<key>_<name>')`) and a handler with a default export. Enqueue from system code with `enqueue(service, queue, payload)`.
 
+A job that can take long (an AI call, a big import) sets `timeoutMs` on its queue. The worker only claims it when it can finish before the run ends, and passes the deadline as `job.deadline`. The default is 10 s.
+
+### Starter kits
+
+If the module has reusable configuration, give it a section in starter kits (ADR 0006). Subscribe to `platform.starter_kit_applied` and wrap the import in `runKitImport(event, "<key>", async ({ section, files, kit }) => summary)` from `@emlynk/platform/system`. Validate the section with a zod schema in `domain/`, and skip what's already there so that applying the kit again is safe. To copy a kit file into the organization, use `storeKitFile` from `@emlynk/files/system`. A long import can throw `KitImportIncomplete` once it has made progress, and it carries on in a new delivery.
+
 ## 5. Ship it
 
 Merge as usual. The deploy pipeline creates the schema and syncs the permissions, and the module stays off for every organization. Then add the schema to the exposed schemas in Supabase and switch the module on in the console. The steps are in [deployment.md](deployment.md#94-shipping-a-new-module).

@@ -5,7 +5,9 @@
   "type": "module",
   "dependencies": {
     "@emlynk/db": "workspace:*",
+    "@emlynk/files": "workspace:*",
     "@emlynk/module-kit": "workspace:*",
+    "@emlynk/platform": "workspace:*",
     "@emlynk/registry": "workspace:*",
     "@supabase/supabase-js": "catalog:"
   },

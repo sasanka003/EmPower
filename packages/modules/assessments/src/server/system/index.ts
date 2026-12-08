@@ -1,6 +1,6 @@
 import "server-only";
 import { AppError } from "@emlynk/core";
-import { confirmUpload, copyFile, createUpload, getFiles, removeFiles, signedUrl, signedUrls, type StoredFile } from "@emlynk/files/system";
+import { confirmUpload, copyFile, createUpload, getFiles, removeFiles, signedUrl, signedUrls, storeKitFile, type StoredFile } from "@emlynk/files/system";
 import { UPLOAD_POLICIES, type UploadPurpose } from "../../domain";
 
 /**
@@ -30,6 +30,23 @@ export async function prepareUpload(input: {
     policy: UPLOAD_POLICIES[input.purpose],
   });
   return { fileId: upload.fileId, url: upload.url };
+}
+
+/** Copies a starter kit's files into the organization for a new assessment. Returns kit file id → new file id. */
+export async function copyKitFiles(input: {
+  orgId: string;
+  kitId: string;
+  files: readonly { id: string; fileName: string; mime: string }[];
+  toAssessmentId: string;
+  imageIds: ReadonlySet<string>;
+}): Promise<Map<string, string>> {
+  const map = new Map<string, string>();
+  for (const file of input.files) {
+    const purpose: UploadPurpose = input.imageIds.has(file.id) ? "image" : "material";
+    const copy = await storeKitFile({ kitId: input.kitId, file, orgId: input.orgId, module: MODULE, scope: scope(input.toAssessmentId, purpose) });
+    map.set(file.id, copy.id);
+  }
+  return map;
 }
 
 export type UploadedFile = { fileId: string; fileName: string; mime: string; sizeBytes: number };
@@ -78,5 +95,13 @@ export async function imageUrls(orgId: string, fileIds: readonly string[]): Prom
 export async function downloadUrl(orgId: string, fileId: string): Promise<string> {
   return signedUrl(orgId, fileId, { download: true });
 }
+
+/** Names and sizes of files, by id (for listing a submission's uploads). */
+export async function fileNames(orgId: string, fileIds: readonly string[]): Promise<Record<string, { fileName: string; sizeBytes: number }>> {
+  const files = await getFiles(orgId, fileIds);
+  return Object.fromEntries(files.map((f) => [f.id, { fileName: f.fileName, sizeBytes: f.sizeBytes }]));
+}
+
+export { versionSnapshot } from "./attempts";
 
 const toUploaded = (f: StoredFile): UploadedFile => ({ fileId: f.id, fileName: f.fileName, mime: f.mime, sizeBytes: f.sizeBytes });

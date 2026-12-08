@@ -8,6 +8,9 @@ import { draftSchema, UPLOAD_KIND_IDS } from "./draft";
  */
 export * from "./draft";
 export * from "./publish";
+export * from "./taking";
+export * from "./scoring";
+export * from "./grading";
 
 export const ASSESSMENT_STATUSES = ["draft", "live", "offline"] as const;
 export type AssessmentStatus = (typeof ASSESSMENT_STATUSES)[number];
@@ -89,3 +92,4 @@ export const prepareUploadInput = z.object({
 });
 
 export const confirmUploadInput = z.object({ assessmentId, purpose: z.enum(UPLOAD_PURPOSES), fileId: z.uuid() });
+export * from "./starter-kit";

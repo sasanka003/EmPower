@@ -26,4 +26,5 @@ export const identityManifest = defineModule({
     { surface: "staff", label: "Roles", href: "roles", icon: "shield", section: "Administration", order: 81, requires: { anyPermission: ["identity.roles.manage"] } },
     { surface: "staff", label: "Audit log", href: "audit", icon: "scroll", section: "Administration", order: 85, requires: { anyPermission: ["identity.audit.view"] } },
   ],
+  subscribes: [{ event: "platform.starter_kit_applied", handler: () => import("./server/handlers/starter-kit") }],
 });

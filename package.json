@@ -21,7 +21,8 @@
     "db:reset": "supabase db reset",
     "db:test": "supabase test db",
     "db:types": "tsx tooling/scripts/db-types.ts",
-    "e2e": "pnpm --filter @emlynk/e2e e2e"
+    "e2e": "pnpm --filter @emlynk/e2e e2e",
+    "kit:load": "tsx --env-file=apps/web/.env.local tooling/scripts/kit-load.ts"
   },
   "devDependencies": {
     "@turbo/gen": "^2.11.13",

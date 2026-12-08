@@ -70,6 +70,8 @@ export type JobContext = {
   id: number;
   /** 1 on the first delivery. */
   attempt: number;
+  /** Epoch ms by which the handler should be done: the job's `timeoutMs` or the end of the worker run, whichever is sooner. */
+  deadline: number;
 };
 
 /** A queue the module owns. The worker claims messages and calls `handler`. */
@@ -81,6 +83,12 @@ export type JobDef = {
   maxAttempts?: number;
   /** Messages claimed per worker tick. Default 10. */
   batchSize?: number;
+  /**
+   * The longest one job may take, for slow work such as AI calls. The worker
+   * only claims a message when the job can finish before the run ends, and
+   * passes the deadline in `JobContext`. Default 10 s.
+   */
+  timeoutMs?: number;
 };
 
 /** A reaction to another module's event. Handlers must be idempotent: delivery is at-least-once. */

@@ -5,6 +5,7 @@ import { requirePermission, type AuthContext } from "@emlynk/auth";
 import { audit, toAppError, unwrap } from "@emlynk/auth/server";
 import {
   draftFileIds,
+  remapDraftFiles,
   publishProblems,
   slugify,
   toSnapshot,
@@ -163,33 +164,13 @@ export async function duplicateAssessment(ctx: AuthContext, input: z.output<type
     toAssessmentId: id,
     purposeOf: (fileId) => (imageIds.has(fileId) ? "image" : "material"),
   });
-  const draft = remapFiles(source.draft, copies);
+  const draft = remapDraftFiles(source.draft, new Map([...copies].map(([from, copy]) => [from, copy.fileId])));
   unwrap(await ctx.db.schema("assessments").from("assessments").update({ draft }).eq("organization_id", ctx.org.id).eq("id", id));
 
   await audit(ctx, { action: "assessments.duplicated", entity: "assessment", entityId: id, data: { from: source.id } });
   return mutation({ id }, [assessmentsTag(ctx.org.id)]);
 }
 
-/** Swaps file ids for their copies, including `image:<id>` references in markdown. */
-function remapFiles(draft: Draft, copies: Map<string, UploadedFile>): Draft {
-  const swap = (id: string) => copies.get(id)?.fileId ?? id;
-  const markdown = (md: string) => md.replace(/image:([0-9a-f-]{36})/gi, (_, id: string) => `image:${swap(id.toLowerCase())}`);
-  return {
-    ...draft,
-    guidelinesMd: markdown(draft.guidelinesMd),
-    images: draft.images.map((i) => ({ ...i, fileId: swap(i.fileId) })),
-    tasks: draft.tasks.map((t) => ({
-      ...t,
-      descriptionMd: markdown(t.descriptionMd),
-      materials: t.materials.map((m) => ({ ...m, fileId: swap(m.fileId) })),
-      questions: t.questions.map((q) => ({
-        ...q,
-        images: q.images.map((i) => ({ ...i, id: swap(i.id) })),
-        options: q.options.map((o) => ({ ...o, imageId: o.imageId ? swap(o.imageId) : null })),
-      })),
-    })),
-  };
-}
 
 /** Only never-published assessments can be deleted; published ones are taken offline instead. */
 export async function deleteAssessment(ctx: AuthContext, input: z.output<typeof assessmentRef>): Promise<Mutation<null>> {

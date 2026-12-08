@@ -56,28 +56,38 @@ The design behind the roadmap is in [architecture.md](architecture.md) and the [
 
 ## Phase 1: Talent, assessments, starter kit 🟡
 
-**Exit criterion:** a candidate completes an *imported* assessment from start to finish, it is AI-scored, and it is finalized within 2 minutes of the deadline. **Not met yet.**
+**Exit criterion:** a candidate completes an *imported* assessment from start to finish, it is AI-scored, and it is finalized within 2 minutes of the deadline. **Met except AI scoring:** `starter-kit.spec.ts` imports, takes, and finalizes (within 2 minutes, tab closed); the Gemini step is blocked by the API key's quota ("You exceeded your current quota"). Re-run `pnpm e2e tests/starter-kit.spec.ts` once the key has quota.
 
 | # | Item | State | Notes |
 |---|---|---|---|
 | 1 | `files` kernel module | ✅ | One private bucket. Two-step signed uploads that check size and magic bytes. A cleanup queue. pgTAP `30_files` |
 | 2 | `talent`: candidates, portal invites, candidate portal | ✅ | Portal is host-based (`<org>.<PORTAL_HOST_SUFFIX>` or `PORTAL_DOMAINS`). pgTAP `50_talent_tenancy`, Playwright `talent-portal.spec.ts`. The production `candidate.emlynk.com` mapping is a deploy-time `PORTAL_DOMAINS` entry |
 | 3 | Assessment builder | ✅ | Draft with optimistic `revision`, immutable published versions, open/close, duplicate, pictures and materials. pgTAP `60_assessments_tenancy`, Playwright `assessments-builder.spec.ts` |
-| 4 | Legacy export script (`tooling/export-legacy`) | ⬜ | Reads the old database read-only. Needs the owner's go-ahead and credentials |
-| 5 | Starter kit store and import | ⬜ | The `platform.starter_kits` table, a `starterKit` field on manifests (`module-kit` doesn't have one yet), and a per-module import. Phase 1 imports email styles and templates, preset roles and assessments. Workflow and document templates wait for Phase 2 and 3, which create their modules |
-| 6 | Assessment taking flow | ⬜ | Invites, attempts, autosave, candidate uploads, proctoring events, submit |
-| 7 | Finalization as a delayed pgmq job | ⬜ | Must finalize within 2 minutes of the deadline |
-| 8 | Scoring | ⬜ | MCQ auto-marking, a Gemini grading job (needs a `packages/ai`, not created), staff review UI |
-| 9 | Candidate rendering of markdown instructions | ⬜ | The builder stores markdown and `image:<id>` references. Nothing renders them for candidates yet |
-| 10 | Playwright: candidate takes an assessment | ⬜ | The plan's smoke test for the candidate surface |
+| 4 | Legacy export script (`tooling/export-legacy`) | 🟡 | Built and unit-tested (`@emlynk/export-legacy`): select queries and storage downloads only. Writes `out/<key>/kit.json` and `files/`. Approved by the owner; **not yet run against the old database** (needs `LEGACY_SUPABASE_URL` and `LEGACY_SUPABASE_SERVICE_KEY` in `tooling/export-legacy/.env`) |
+| 5 | Starter kit store and import | ✅ | `platform.starter_kits` and `platform.kit_imports`, `pnpm kit:load <folder>`, Apply in the console. `platform.starter_kit_applied` → each module with a section imports it (identity: roles, mapped to current permissions; assessments: drafts with copied files). Idempotent by role key and assessment slug. Email templates (`mailbox`), workflow (`hiring`) and document templates (`documents`) wait in the kit until those modules exist; email styles were code in the old app and are already `@emlynk/email`'s layout. pgTAP `05_platform_starter_kits`, Playwright `starter-kit.spec.ts` |
+| 6 | Assessment taking flow | ✅ | Invites from an assessment's Candidates page, one attempt per candidate (`start_attempt`), autosave with retry, candidate uploads, proctoring events (tab, focus, paste), submit. Candidates reach assessments data only through service-role code keyed by their portal session. pgTAP `61_assessments_attempts` |
+| 7 | Finalization as a delayed pgmq job | ✅ | `start_attempt` queues `assessments_finalize` for the deadline plus 30 s; `kick_worker` runs within the minute. The Playwright test closes the tab and sees the attempt finalized 36 s after the deadline. Opening an expired attempt also submits it |
+| 8 | Scoring | ✅ | MCQ marked at submit (`auto` evaluations), one Gemini job per remaining task (`packages/ai`, REST, `GEMINI_API_KEY`), staff Submissions list and review page with per-point scores, re-run AI, mark reviewed. A reviewer's score wins over AI and automatic ones. Without a key, answers go straight to review. **Not yet run against the real Gemini API** |
+| 9 | Candidate rendering of markdown instructions | ✅ | `Markdown` in `@emlynk/ui/shell/markdown` (react-markdown, GFM), resolving `image:<id>` to signed URLs |
+| 10 | Playwright: candidate takes an assessment | ✅ | `assessment-taking.spec.ts`: invite, activate, take, autosave survives reload, submit, receipt email, automatic marking, reviewer score; and finalization with the tab closed |
 
-**Suggested order:** 6 → 7 → 8 → 9 → 10, tested against a hand-built assessment. Then 4 → 5, and re-run the exit criterion against an imported assessment. The export can move earlier if the credentials are ready.
+**Left for Phase 1:** run the export against the old database and load the EMLYNK kit; re-run the exit criterion with a Gemini key that has quota.
 
 ## Phase 2: Hiring, interviews, mailbox ⬜
 
 Workflows (from imported templates), jobs, applications and evaluations, with pagination. Bulk actions and mailbox replies run as jobs. Pick-a-slot links are revocable.
 
 **Exit:** a real job runs from start to finish. Nothing loops in the browser. The mailbox works with the tab closed.
+
+| # | Item | State | Notes |
+|---|---|---|---|
+| 1 | Email templates in `notify` | ⬜ | Per-org templates with `{{placeholders}}`, a pure renderer, a staff page, and the kit's `notify` section (renamed from `mailbox` in the export). Kernel, so hiring and interviews can send them without depending on the mailbox |
+| 2 | `hiring`: workflow templates, jobs, applications | ⬜ | Templates (and kit import) → a job copies its steps and criteria. Applications move through steps; entering a step publishes `hiring.application_moved`, and the step's template email is queued. Paginated pipeline per step. Bulk moves run as a job |
+| 3 | `hiring`: evaluations | ⬜ | Per evaluator, per step, against the step's criteria |
+| 4 | Assessment steps | ⬜ | `assessments` subscribes to `hiring.application_moved` and invites the candidate |
+| 5 | `interviews` | ⬜ | Slots, panels, guides. Revocable pick-a-slot links (`platform.access_tokens`), no double booking, `.ics` invitations, postpone, cancel, completed and no-show |
+| 6 | `mailbox` | ⬜ | A provider interface (Zoho in production; Mailpit locally). A sync job fetches the inbox on a schedule; screening shortlists emails into jobs or rejects them; replies and new emails go through a rate-limited send queue |
+| 7 | Playwright: a job from start to finish; the mailbox with the tab closed | ⬜ | The exit criterion |
 
 ## Phase 3: Documents, people, onboarding, leave ⬜
 

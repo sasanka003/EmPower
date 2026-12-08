@@ -41,7 +41,7 @@ select is_empty($$
     and not exists (select 1 from pg_attribute a where a.attrelid = c.oid and a.attname = 'organization_id' and not a.attisdropped)
     and s.nspname || '.' || c.relname not in (
       'platform.organizations', 'platform.modules', 'platform.permission_catalogue',
-      'platform.operators', 'jobs.dead_letters')
+      'platform.operators', 'platform.starter_kits', 'jobs.dead_letters')
 $$, 'every tenant table has organization_id');
 
 select is_empty($$
