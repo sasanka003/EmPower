@@ -2,7 +2,7 @@
 
 EMPOWER is hiring and HR software sold to companies as a multi-tenant SaaS. Each customer is an **organization**. It gets the **modules** it pays for (talent, assessments, hiring, leave, payroll and so on), and everyone signs in through one shared auth layer. EMLYNK is the first tenant.
 
-This document describes the system as built (Phase 0: the kernel), and the shape the later phases plug into. Diagrams are [Mermaid](https://mermaid.js.org), which GitHub and VS Code render.
+This document describes the system as built (Phase 0: the kernel), and the shape the later phases plug into. What is built so far, item by item, is tracked in [PHASES.md](PHASES.md). Diagrams are [Mermaid](https://mermaid.js.org), which GitHub and VS Code render.
 
 **Related:**
 - [Local setup](local-setup.md)
@@ -301,9 +301,9 @@ export default defineModule({
 | `platform` | kernel | ✅ Phase 0 | Organizations, module catalogue and entitlements, operators, domains, access tokens |
 | `identity` | kernel | ✅ Phase 0 | Memberships, roles, invites, audit log, `auth_context` |
 | `notify` | kernel | ✅ Phase 0 | In-app notifications, the email queue |
-| `files` | kernel | Phase 1 | Storage paths `org/<id>/<module>/…`, signed URLs |
-| `talent` | optional | Phase 1 | Candidates per organization |
-| `assessments` | optional | Phase 1 | Builder, taking flow, AI scoring, finalization jobs |
+| `files` | kernel | ✅ Phase 1 | Storage paths `org/<id>/<module>/…`, signed URLs |
+| `talent` | optional | ✅ Phase 1 | Candidates per organization |
+| `assessments` | optional | 🟡 Phase 1 (builder done) | Builder, taking flow, AI scoring, finalization jobs |
 | `hiring` | optional | Phase 2 | Workflows, jobs, applications, evaluations |
 | `interviews` | optional | Phase 2 | Slots, panels, pick-a-slot links |
 | `mailbox` | optional | Phase 2 | Per-organization Zoho mailbox, reply jobs |
@@ -767,7 +767,7 @@ Route files are thin: `export default function Page(props) { return <TeamPage {.
 | Database: tenancy, guards, meta-tests (pgTAP) | `pnpm db:test` | ✅ |
 | Generated DB types match the schema | `pnpm db:types` + `git diff` | ✅ |
 | Production build of both apps | `pnpm build` | ✅ |
-| Playwright smoke tests per surface | not yet | Phase 1 |
+| Playwright smoke tests per surface | partly: candidate portal sign-in and the assessment builder, run locally with `pnpm e2e` | Phase 1 |
 
 ```mermaid
 flowchart LR
