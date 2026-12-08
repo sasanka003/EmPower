@@ -1,16 +1,22 @@
-import { BrandShell } from "@emlynk/ui/shell/brand-shell";
+import { Suspense } from "react";
+import type { Metadata } from "next";
+import { Skeleton } from "@emlynk/ui/ui/skeleton";
+import { requirePortalOrg } from "@emlynk/talent";
+import { PortalHomePage } from "@emlynk/talent/web";
+import { portalNav } from "@/lib/portal-nav";
 
-/**
- * Candidate portal root, reached as <org>.<PORTAL_HOST_SUFFIX>/ (proxy.ts
- * rewrites to /c/{org}). The talent module mounts its pages here in Phase 1.
- */
-export default function PortalHome() {
+export const metadata: Metadata = { title: "Candidate portal" };
+
+export default function Page(props: PageProps<"/c/[org]">) {
   return (
-    <BrandShell footer="Powered by EMPOWER">
-      <div className="mx-auto grid max-w-lg gap-2 py-24 text-center">
-        <h1 className="font-heading text-2xl font-semibold">Candidate portal</h1>
-        <p className="text-muted-foreground">Nothing to see here yet. If you were sent a link, open it from your email.</p>
-      </div>
-    </BrandShell>
+    <Suspense fallback={<Skeleton className="h-40 w-full" />}>
+      <Home {...props} />
+    </Suspense>
   );
+}
+
+async function Home(props: PageProps<"/c/[org]">) {
+  const { org } = await props.params;
+  const { modules } = await requirePortalOrg(org);
+  return <PortalHomePage {...props} links={portalNav(modules)} />;
 }

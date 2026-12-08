@@ -13,6 +13,7 @@
     "./nav": "./src/components/shell/nav-sidebar.tsx",
     "./lib/utils": "./src/lib/utils.ts",
     "./lib/format": "./src/lib/format.ts",
+    "./lib/upload": "./src/lib/upload.ts",
     "./hooks/use-mobile": "./src/hooks/use-mobile.ts"
   },
   "scripts": {

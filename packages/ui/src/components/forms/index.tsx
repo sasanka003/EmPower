@@ -2,6 +2,9 @@
 
 import { useState, useTransition, type ComponentProps, type ReactNode } from "react";
 import { toast } from "sonner";
+
+/** The toast modules use for feedback that isn't tied to a form. */
+export { toast };
 import type { ActionResult, FieldErrors } from "@emlynk/core";
 import { Button } from "../ui/button";
 import { Label } from "../ui/label";

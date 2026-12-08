@@ -150,7 +150,7 @@ You can save this list before the schemas exist. The first deployment creates th
 | Setting | Value |
 |---|---|
 | Site URL | `https://app.empower.example.com` |
-| Redirect URLs | `https://app.empower.example.com/**` and `https://console.empower.example.com/**` |
+| Redirect URLs | `https://app.empower.example.com/**` and `https://console.empower.example.com/**`. With the candidate portal, also `https://*.careers.empower.example.com/**` and each custom portal domain (`https://candidate.emlynk.com/**`). |
 
 **Authentication → Sign In / Providers:**
 

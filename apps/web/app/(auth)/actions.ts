@@ -3,11 +3,10 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { getDb } from "@emlynk/auth/next";
-import { logger } from "@emlynk/core";
+import { logger, safeNext } from "@emlynk/core";
 import { acceptInvites } from "@emlynk/identity";
 import { appOrigin } from "@emlynk/identity/system";
 import type { FormState } from "@emlynk/ui/shell/auth-form";
-import { safeNext } from "@/lib/hosts";
 
 const signInInput = z.object({ email: z.email(), password: z.string().min(1), next: z.string().optional() });
 

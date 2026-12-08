@@ -110,6 +110,8 @@ export default function generator(plop: PlopTypes.NodePlopAPI): void {
         write(test, fill(readFileSync(path.join(templates, "tenancy.test.sql.tmpl"), "utf8"), t));
         const route = path.join(root, "apps/web/app/[org]", a.key, "page.tsx");
         write(route, fill(readFileSync(path.join(templates, "route.tsx.tmpl"), "utf8"), t));
+        // Each section has its own boundary below the shared [org] layout, so client navigations stream.
+        write(path.join(path.dirname(route), "loading.tsx"), 'export { default } from "@/app/[org]/loading";\n');
 
         // Registration: registry, app dependencies, exposed schema.
         edit(path.join(root, "packages/registry/src/index.ts"), (s) =>
@@ -122,7 +124,7 @@ export default function generator(plop: PlopTypes.NodePlopAPI): void {
         edit(path.join(root, "supabase/config.jsonc"), (s) => s.replace(/("schemas": \[[^\]]*?)(\])/, `$1, "${a.key}"$2`));
 
         return [
-          `Created ${written.length + 3} files and registered @emlynk/${a.key}.`,
+          `Created ${written.length + 4} files and registered @emlynk/${a.key}.`,
           "Next:",
           "  pnpm install",
           "  pnpm catalogue:sync      # permissions → auth types + seed",

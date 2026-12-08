@@ -29,4 +29,5 @@ export const slugSchema = z
   .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Use lowercase letters, numbers and single hyphens.");
 
 export const uuidSchema = z.uuid();
-export const emailSchema = z.email().trim().toLowerCase().max(254);
+/** Trimmed and lowercased before the format check (zod 4 runs checks in order). */
+export const emailSchema = z.string().trim().toLowerCase().max(254).pipe(z.email());

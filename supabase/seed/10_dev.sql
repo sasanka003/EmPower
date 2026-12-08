@@ -41,5 +41,8 @@ begin
   insert into identity.memberships (organization_id, user_id, role_id, status, email, full_name)
   select v_acme, '0000000a-0000-4000-8000-000000000003', id, 'active', 'owner@acme.local', 'Acme Owner'
   from identity.roles where organization_id = v_acme and key = 'owner';
+
+  -- EMLYNK uses the hiring modules; Acme keeps them off, so "module disabled" is visible locally.
+  insert into platform.org_modules (organization_id, module_key, enabled) values (v_emlynk, 'talent', true), (v_emlynk, 'assessments', true);
 end;
 $$;

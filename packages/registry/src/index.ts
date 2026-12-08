@@ -1,4 +1,7 @@
 import { createRegistry } from "@emlynk/module-kit";
+import { assessmentsManifest } from "@emlynk/assessments/manifest";
+import { talentManifest } from "@emlynk/talent/manifest";
+import { filesManifest } from "@emlynk/files/manifest";
 import { identityManifest } from "@emlynk/identity/manifest";
 import { notifyManifest } from "@emlynk/notify/manifest";
 import { platformManifest } from "@emlynk/platform/manifest";
@@ -15,6 +18,9 @@ export const registry = createRegistry([
   platformManifest,
   identityManifest,
   notifyManifest,
+  filesManifest,
   // optional modules (Phase 1+): talent, assessments, hiring, interviews, mailbox,
   // documents, people, onboarding, leave, payroll
+  talentManifest,
+  assessmentsManifest,
 ]);

@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { refreshSession } from "@emlynk/auth/next/proxy";
-import { resolveSurface } from "./lib/hosts";
+import { requestHost, resolveSurface } from "@emlynk/core";
 
 /** Staff paths reachable without a session. */
 const PUBLIC_STAFF_PATHS = ["/login", "/forgot", "/auth"];
@@ -14,7 +14,7 @@ const PUBLIC_STAFF_PATHS = ["/login", "/forgot", "/auth"];
  */
 export async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
-  const surface = resolveSurface(request.headers.get("host"));
+  const surface = resolveSurface(requestHost(request.headers));
   const session = await refreshSession(request);
 
   if (surface.kind === "portal") {

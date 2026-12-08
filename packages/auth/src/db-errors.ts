@@ -13,7 +13,10 @@ export function toAppError(error: PostgrestLikeError): AppError {
     case "42501": // insufficient_privilege: RLS or a guard
       return AppError.forbidden(ours ? error.message : undefined);
     case "PGRST116": // .single() found no row (hidden by RLS or missing)
+    case "P0002": // no_data_found (our functions: missing, or not the caller's to change)
       return AppError.notFound();
+    case "40001": // serialization_failure (our optimistic-concurrency checks)
+      return AppError.conflict(ours ? error.message : "Someone else changed this at the same time. Try again.");
     case "23505": // unique_violation
       return AppError.conflict(ours ? error.message : "That already exists.");
     case "23503": // foreign_key_violation (also our dependency checks)

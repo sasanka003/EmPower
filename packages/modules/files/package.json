@@ -1,0 +1,33 @@
+{
+  "name": "@emlynk/files",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./manifest": "./src/manifest.ts",
+    "./domain": "./src/domain/index.ts",
+    "./system": "./src/server/system/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@emlynk/auth": "workspace:*",
+    "@emlynk/core": "workspace:*",
+    "@emlynk/db": "workspace:*",
+    "@emlynk/jobs": "workspace:*",
+    "@emlynk/module-kit": "workspace:*",
+    "@emlynk/platform": "workspace:*",
+    "server-only": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@emlynk/config": "workspace:*",
+    "@types/node": "^22",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

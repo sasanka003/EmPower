@@ -10,6 +10,7 @@
     "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
+    "@emlynk/assessments": "workspace:*",
     "@emlynk/auth": "workspace:*",
     "@emlynk/core": "workspace:*",
     "@emlynk/db": "workspace:*",
@@ -19,6 +20,7 @@
     "@emlynk/notify": "workspace:*",
     "@emlynk/platform": "workspace:*",
     "@emlynk/registry": "workspace:*",
+    "@emlynk/talent": "workspace:*",
     "@emlynk/ui": "workspace:*",
     "lucide-react": "catalog:",
     "next": "catalog:",

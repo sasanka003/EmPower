@@ -20,7 +20,8 @@
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",
     "db:test": "supabase test db",
-    "db:types": "tsx tooling/scripts/db-types.ts"
+    "db:types": "tsx tooling/scripts/db-types.ts",
+    "e2e": "pnpm --filter @emlynk/e2e e2e"
   },
   "devDependencies": {
     "@turbo/gen": "^2.11.13",

@@ -4,7 +4,97 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 
 export type Database = {
   
-  "identity": {
+  "assessments": {
+          Tables: {
+            "assessments": {
+                  Row: {
+                    "ai_enabled": boolean,"closes_at": string | null,"created_at": string,"created_by": string | null,"current_version_id": string | null,"draft": NonNullable<Json>,"id": string,"opens_at": string | null,"organization_id": string,"published_revision": number | null,"revision": number,"slug": string,"status": string,"title": string,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "ai_enabled"?: boolean,"closes_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"current_version_id"?: string | null,"draft"?: NonNullable<Json>,"id"?: string,"opens_at"?: string | null,"organization_id": string,"published_revision"?: number | null,"revision"?: number,"slug": string,"status"?: string,"title": string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "ai_enabled"?: boolean,"closes_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"current_version_id"?: string | null,"draft"?: NonNullable<Json>,"id"?: string,"opens_at"?: string | null,"organization_id"?: string,"published_revision"?: number | null,"revision"?: number,"slug"?: string,"status"?: string,"title"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "assessments_current_version_fkey"
+      columns: ["current_version_id"]
+isOneToOne: false
+      referencedRelation: "versions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"versions": {
+                  Row: {
+                    "assessment_id": string,"id": string,"number": number,"organization_id": string,"published_at": string,"published_by": string | null,"snapshot": NonNullable<Json>
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "assessment_id": string,"id"?: string,"number": number,"organization_id": string,"published_at"?: string,"published_by"?: string | null,"snapshot": NonNullable<Json>
+                  }
+                  Update: {
+                    "assessment_id"?: string,"id"?: string,"number"?: number,"organization_id"?: string,"published_at"?: string,"published_by"?: string | null,"snapshot"?: NonNullable<Json>
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "versions_assessment_id_fkey"
+      columns: ["assessment_id"]
+isOneToOne: false
+      referencedRelation: "assessments"
+      referencedColumns: ["id"]
+    }
+                  ]
+                }
+          }
+          Views: {
+            [_ in never]: never
+          }
+          Functions: {
+            "publish_version":
+{ Args: { "p_assessment_id": string,"p_revision": number,"p_snapshot": Json }; Returns: {
+              "version_id": string,"version_number": number
+            }[]
+                           }
+          }
+          Enums: {
+            [_ in never]: never
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
+        },"files": {
+          Tables: {
+            "objects": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"file_name": string,"id": string,"mime": string,"module_key": string,"organization_id": string,"path": string,"size_bytes": number,"status": string,"verified_at": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"file_name": string,"id"?: string,"mime": string,"module_key": string,"organization_id": string,"path": string,"size_bytes": number,"status"?: string,"verified_at"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"file_name"?: string,"id"?: string,"mime"?: string,"module_key"?: string,"organization_id"?: string,"path"?: string,"size_bytes"?: number,"status"?: string,"verified_at"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
+                }
+          }
+          Views: {
+            [_ in never]: never
+          }
+          Functions: {
+            [_ in never]: never
+          }
+          Enums: {
+            [_ in never]: never
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
+        },"identity": {
           Tables: {
             "audit_log": {
                   Row: {
@@ -320,12 +410,42 @@ isOneToOne: false
           CompositeTypes: {
             [_ in never]: never
           }
+        },"talent": {
+          Tables: {
+            "candidates": {
+                  Row: {
+                    "auth_user_id": string | null,"created_at": string,"created_by": string | null,"email": string,"first_name": string,"id": string,"last_name": string,"organization_id": string,"phone": string | null,"portal_invited_at": string | null,"source": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "auth_user_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"email": string,"first_name": string,"id"?: string,"last_name"?: string,"organization_id": string,"phone"?: string | null,"portal_invited_at"?: string | null,"source"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "auth_user_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"email"?: string,"first_name"?: string,"id"?: string,"last_name"?: string,"organization_id"?: string,"phone"?: string | null,"portal_invited_at"?: string | null,"source"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                }
+          }
+          Views: {
+            [_ in never]: never
+          }
+          Functions: {
+            [_ in never]: never
+          }
+          Enums: {
+            [_ in never]: never
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
         }
 }
 
 type DatabaseWithoutInternals = Omit<Database, '__InternalSupabase'>
 
-type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "identity">]
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "assessments">]
 
 export type Tables<
   DefaultSchemaTableNameOrOptions extends
@@ -429,7 +549,15 @@ export type CompositeTypes<
   : never
 
 export const Constants = {
-  "identity": {
+  "assessments": {
+          Enums: {
+            
+          }
+        },"files": {
+          Enums: {
+            
+          }
+        },"identity": {
           Enums: {
             
           }
@@ -442,6 +570,10 @@ export const Constants = {
             
           }
         },"platform": {
+          Enums: {
+            
+          }
+        },"talent": {
           Enums: {
             
           }

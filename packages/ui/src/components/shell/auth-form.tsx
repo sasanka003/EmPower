@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useId } from "react";
 import { CircleAlert, MailCheck } from "lucide-react";
 import { Alert, AlertDescription } from "../ui/alert";
 import { Button } from "../ui/button";
@@ -38,6 +38,8 @@ export function AuthForm({
   initial?: FormState;
 }) {
   const [state, formAction, pending] = useActionState(action, initial);
+  // Unique per form: Next keeps recently visited pages mounted (hidden), so plain ids would collide.
+  const uid = useId();
   return (
     <Card>
       <CardHeader>
@@ -51,8 +53,8 @@ export function AuthForm({
           ))}
           {fields.map((f, i) => (
             <div key={f.name} className="grid gap-2">
-              <Label htmlFor={f.name}>{f.label}</Label>
-              <Input id={f.name} name={f.name} type={f.type} autoComplete={f.autoComplete} required autoFocus={i === 0} />
+              <Label htmlFor={`${uid}-${f.name}`}>{f.label}</Label>
+              <Input id={`${uid}-${f.name}`} name={f.name} type={f.type} autoComplete={f.autoComplete} required autoFocus={i === 0} />
             </div>
           ))}
           {state.error && (

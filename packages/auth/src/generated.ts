@@ -5,6 +5,9 @@ export const MODULE_KEYS = [
   "platform",
   "identity",
   "notify",
+  "files",
+  "talent",
+  "assessments",
 ] as const;
 export type ModuleKey = (typeof MODULE_KEYS)[number];
 
@@ -13,5 +16,9 @@ export const PERMISSION_KEYS = [
   "identity.team.manage",
   "identity.roles.manage",
   "identity.audit.view",
+  "talent.candidates.view",
+  "talent.candidates.manage",
+  "assessments.assessments.view",
+  "assessments.assessments.manage",
 ] as const;
 export type PermissionKey = (typeof PERMISSION_KEYS)[number];

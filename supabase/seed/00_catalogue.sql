@@ -25,6 +25,37 @@ $catalogue$[
     "dependsOn": [
       "identity"
     ]
+  },
+  {
+    "key": "files",
+    "name": "Files",
+    "description": "Uploads and downloads for every module, kept per organization.",
+    "tier": "kernel",
+    "dependsOn": [
+      "platform"
+    ]
+  },
+  {
+    "key": "talent",
+    "name": "Talent",
+    "description": "Candidates and the candidate portal.",
+    "tier": "optional",
+    "dependsOn": [
+      "platform",
+      "identity",
+      "notify"
+    ]
+  },
+  {
+    "key": "assessments",
+    "name": "Assessments",
+    "description": "Build assessments, invite candidates, and score their work.",
+    "tier": "optional",
+    "dependsOn": [
+      "platform",
+      "files",
+      "talent"
+    ]
   }
 ]$catalogue$::jsonb,
 $catalogue$[
@@ -59,6 +90,42 @@ $catalogue$[
     "description": "Who did what, and when.",
     "implies": [],
     "position": 4
+  },
+  {
+    "key": "talent.candidates.view",
+    "module": "talent",
+    "label": "See candidates",
+    "description": "Open the candidate list and each candidate's details.",
+    "implies": [],
+    "position": 5
+  },
+  {
+    "key": "talent.candidates.manage",
+    "module": "talent",
+    "label": "Manage candidates",
+    "description": "Add and edit candidates, and invite them to the candidate portal.",
+    "implies": [
+      "talent.candidates.view"
+    ],
+    "position": 6
+  },
+  {
+    "key": "assessments.assessments.view",
+    "module": "assessments",
+    "label": "See assessments",
+    "description": "Open assessments, their tasks, questions and rubrics.",
+    "implies": [],
+    "position": 7
+  },
+  {
+    "key": "assessments.assessments.manage",
+    "module": "assessments",
+    "label": "Build assessments",
+    "description": "Create, edit, publish and duplicate assessments, and open or close them to candidates.",
+    "implies": [
+      "assessments.assessments.view"
+    ],
+    "position": 8
   }
 ]$catalogue$::jsonb
 );

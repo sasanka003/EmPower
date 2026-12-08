@@ -125,7 +125,7 @@ Then fill them in.
 | `SUPABASE_SECRET_KEY` | `SECRET_KEY` from `supabase status` | Service role: worker, invites. Server only. |
 | `APP_URL` | `http://app.localhost:3000` | Links in emails (invites, resets) |
 | `JOBS_SECRET` | `local-dev-jobs-secret` | Bearer token for `POST /api/jobs/run` |
-| `PORTAL_HOST_SUFFIX` | `careers.localhost` | Candidate portal at `<org>.careers.localhost:3000` |
+| `PORTAL_HOST_SUFFIX` | `careers.localhost` | Candidate portal at `<org>.careers.localhost:3000`. A port here is ignored, so `careers.localhost:3000` works too. |
 | `PORTAL_DOMAINS` | *(empty)* | Custom portal domains, e.g. `candidate.emlynk.com=emlynk` |
 | `SMTP_HOST` | `127.0.0.1` | Mailpit |
 | `SMTP_PORT` | `55425` | Mailpit SMTP |
@@ -189,6 +189,7 @@ There are two tenants on purpose: if anything from one organization shows up in 
 | `pnpm dev` / `pnpm dev:console` | Run the staff app / console with hot reload |
 | `pnpm check` | Lint (with module boundaries) → module checks → typecheck → unit tests. Run before every push. |
 | `pnpm db:test` | pgTAP: tenant isolation, guard triggers, meta-tests (RLS on, foreign keys indexed) |
+| `pnpm e2e` | Playwright smoke tests in a real browser (e.g. staff invite → candidate activates → signs in). Needs Supabase running; starts `pnpm dev` if it isn't. First time: `pnpm --filter @emlynk/e2e exec playwright install chromium`. |
 | `pnpm db:reset` | Rebuild the local database from migrations + seed. **Wipes local data.** |
 | `pnpm db:types` | Regenerate `packages/db/src/database.types.ts` after changing a migration |
 | `pnpm catalogue:sync` | Regenerate permission types and the catalogue seed after changing a manifest |

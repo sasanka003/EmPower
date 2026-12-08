@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
-import { AppError, decodeCursor, encodeCursor, formDataToObject, orgTag, parseInput, toActionError, toPage } from "../src";
+import { AppError, decodeCursor, emailSchema, encodeCursor, formDataToObject, orgTag, parseInput, toActionError, toPage } from "../src";
 
 describe("pagination", () => {
   it("round-trips a cursor, including non-ASCII sort keys", () => {
@@ -41,6 +41,11 @@ describe("validation", () => {
     form.append("p", "b");
     form.append("name", "x");
     expect(formDataToObject(form)).toEqual({ p: ["a", "b"], name: "x" });
+  });
+
+  it("normalizes an email before checking its format", () => {
+    expect(emailSchema.parse("  Ada@Example.COM ")).toBe("ada@example.com");
+    expect(emailSchema.safeParse("not an email").success).toBe(false);
   });
 });
 
