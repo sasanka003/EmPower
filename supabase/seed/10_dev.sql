@@ -43,6 +43,8 @@ begin
   from identity.roles where organization_id = v_acme and key = 'owner';
 
   -- EMLYNK uses the hiring modules; Acme keeps them off, so "module disabled" is visible locally.
-  insert into platform.org_modules (organization_id, module_key, enabled) values (v_emlynk, 'talent', true), (v_emlynk, 'assessments', true);
+  insert into platform.org_modules (organization_id, module_key, enabled) values (v_emlynk, 'talent', true), (v_emlynk, 'assessments', true), (v_emlynk, 'hiring', true), (v_emlynk, 'interviews', true), (v_emlynk, 'mailbox', true);
+  -- The hiring inbox, read from Mailpit locally: email careers@emlynk.local to fill it.
+  insert into mailbox.accounts (organization_id, provider, address) values (v_emlynk, 'mailpit', 'careers@emlynk.local');
 end;
 $$;

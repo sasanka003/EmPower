@@ -1,6 +1,8 @@
 import "server-only";
 import { AppError } from "@emlynk/core";
 import { confirmUpload, copyFile, createUpload, getFiles, removeFiles, signedUrl, signedUrls, storeKitFile, type StoredFile } from "@emlynk/files/system";
+import { createServiceClient } from "@emlynk/db/service";
+import { unwrap } from "@emlynk/auth/server";
 import { UPLOAD_POLICIES, type UploadPurpose } from "../../domain";
 
 /**
@@ -105,3 +107,10 @@ export async function fileNames(orgId: string, fileIds: readonly string[]): Prom
 export { versionSnapshot } from "./attempts";
 
 const toUploaded = (f: StoredFile): UploadedFile => ({ fileId: f.id, fileName: f.fileName, mime: f.mime, sizeBytes: f.sizeBytes });
+
+/** Assessments by slug (for starter-kit imports that refer to them), as slug → id. */
+export async function assessmentIdsBySlug(orgId: string, slugs: readonly string[]): Promise<Map<string, string>> {
+  if (!slugs.length) return new Map();
+  const rows = unwrap(await createServiceClient().schema("assessments").from("assessments").select("id, slug").eq("organization_id", orgId).in("slug", [...new Set(slugs)]));
+  return new Map(rows.map((r) => [r.slug, r.id]));
+}

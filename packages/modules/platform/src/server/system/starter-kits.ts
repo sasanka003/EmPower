@@ -108,6 +108,14 @@ export async function finishKitImport(orgId: string, kitId: string, moduleKey: s
  * is published again, so the import carries on in a fresh delivery from where
  * it stopped (imports skip what they already added).
  */
+/** Whether another module's part of a kit is still waiting to be imported into the organization. */
+export async function kitImportPending(orgId: string, kitId: string, moduleKey: string): Promise<boolean> {
+  const row = unwrap(
+    await db().from("kit_imports").select("status").eq("organization_id", orgId).eq("kit_id", kitId).eq("module_key", moduleKey).eq("status", "pending").maybeSingle(),
+  );
+  return row !== null;
+}
+
 export class KitImportIncomplete extends Error {
   constructor() {
     super("The import ran out of time and continues in the next worker run.");
@@ -124,19 +132,22 @@ export class KitImportIncomplete extends Error {
 export async function runKitImport(
   event: { orgId: string; payload: unknown },
   moduleKey: string,
-  importSection: (kit: KitSection) => Promise<KitImportSummary>,
+  importSection: (kit: KitSection, run: { round: number }) => Promise<KitImportSummary>,
 ): Promise<void> {
-  const kitId = (event.payload as { kitId?: unknown } | null)?.kitId;
+  const payload = event.payload as { kitId?: unknown; round?: unknown } | null;
+  const kitId = payload?.kitId;
   if (typeof kitId !== "string") return;
+  // How many times the import has been continued (KitImportIncomplete), from 0.
+  const round = typeof payload?.round === "number" ? payload.round : 0;
   const kit = await pendingKitSection(event.orgId, kitId, moduleKey);
   if (!kit) return;
   try {
-    await finishKitImport(event.orgId, kitId, moduleKey, { summary: await importSection(kit) });
+    await finishKitImport(event.orgId, kitId, moduleKey, { summary: await importSection(kit, { round }) });
   } catch (error) {
     if (error instanceof KitImportIncomplete) {
       const { error: publishError } = await createServiceClient()
         .schema("jobs")
-        .rpc("publish_event", { p_type: "platform.starter_kit_applied", p_org: event.orgId, p_payload: { kitId } });
+        .rpc("publish_event", { p_type: "platform.starter_kit_applied", p_org: event.orgId, p_payload: { kitId, round: round + 1 } });
       if (publishError) throw publishError;
       return;
     }

@@ -8,6 +8,9 @@ export const MODULE_KEYS = [
   "files",
   "talent",
   "assessments",
+  "hiring",
+  "interviews",
+  "mailbox",
 ] as const;
 export type ModuleKey = (typeof MODULE_KEYS)[number];
 
@@ -16,6 +19,7 @@ export const PERMISSION_KEYS = [
   "identity.team.manage",
   "identity.roles.manage",
   "identity.audit.view",
+  "notify.templates.manage",
   "talent.candidates.view",
   "talent.candidates.manage",
   "assessments.assessments.view",
@@ -23,5 +27,15 @@ export const PERMISSION_KEYS = [
   "assessments.invites.manage",
   "assessments.submissions.view",
   "assessments.submissions.review",
+  "hiring.jobs.view",
+  "hiring.jobs.manage",
+  "hiring.workflows.manage",
+  "hiring.applications.manage",
+  "hiring.applications.evaluate",
+  "interviews.interviews.view",
+  "interviews.interviews.manage",
+  "mailbox.messages.view",
+  "mailbox.messages.screen",
+  "mailbox.settings.manage",
 ] as const;
 export type PermissionKey = (typeof PERMISSION_KEYS)[number];

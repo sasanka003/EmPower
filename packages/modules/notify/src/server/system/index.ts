@@ -40,3 +40,5 @@ export async function notifyPeople(input: {
 export async function queueEmail(job: EmailJob): Promise<void> {
   await enqueue(createServiceClient(), "notify_email", emailJob.parse(job));
 }
+
+export * from "./templates";

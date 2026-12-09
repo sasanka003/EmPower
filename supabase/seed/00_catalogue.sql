@@ -20,9 +20,10 @@ $catalogue$[
   {
     "key": "notify",
     "name": "Notifications",
-    "description": "In-app notifications and transactional email.",
+    "description": "In-app notifications, transactional email and email templates.",
     "tier": "kernel",
     "dependsOn": [
+      "platform",
       "identity"
     ]
   },
@@ -57,6 +58,44 @@ $catalogue$[
       "notify",
       "files",
       "talent"
+    ]
+  },
+  {
+    "key": "hiring",
+    "name": "Hiring",
+    "description": "Jobs, workflows, the candidate pipeline and evaluations.",
+    "tier": "optional",
+    "dependsOn": [
+      "platform",
+      "identity",
+      "notify",
+      "talent"
+    ]
+  },
+  {
+    "key": "interviews",
+    "name": "Interviews",
+    "description": "Interview slots, pick-a-time links, calendar invitations and outcomes.",
+    "tier": "optional",
+    "dependsOn": [
+      "platform",
+      "identity",
+      "notify",
+      "talent",
+      "hiring"
+    ]
+  },
+  {
+    "key": "mailbox",
+    "name": "Mailbox",
+    "description": "Sync the hiring inbox, shortlist emails into jobs, and reply.",
+    "tier": "optional",
+    "dependsOn": [
+      "platform",
+      "identity",
+      "notify",
+      "talent",
+      "hiring"
     ]
   }
 ]$catalogue$::jsonb,
@@ -94,12 +133,20 @@ $catalogue$[
     "position": 4
   },
   {
+    "key": "notify.templates.manage",
+    "module": "notify",
+    "label": "Manage email templates",
+    "description": "Write the emails sent to candidates from workflows, interviews and the mailbox.",
+    "implies": [],
+    "position": 5
+  },
+  {
     "key": "talent.candidates.view",
     "module": "talent",
     "label": "See candidates",
     "description": "Open the candidate list and each candidate's details.",
     "implies": [],
-    "position": 5
+    "position": 6
   },
   {
     "key": "talent.candidates.manage",
@@ -109,7 +156,7 @@ $catalogue$[
     "implies": [
       "talent.candidates.view"
     ],
-    "position": 6
+    "position": 7
   },
   {
     "key": "assessments.assessments.view",
@@ -117,7 +164,7 @@ $catalogue$[
     "label": "See assessments",
     "description": "Open assessments, their tasks, questions and rubrics.",
     "implies": [],
-    "position": 7
+    "position": 8
   },
   {
     "key": "assessments.assessments.manage",
@@ -127,7 +174,7 @@ $catalogue$[
     "implies": [
       "assessments.assessments.view"
     ],
-    "position": 8
+    "position": 9
   },
   {
     "key": "assessments.invites.manage",
@@ -137,7 +184,7 @@ $catalogue$[
     "implies": [
       "assessments.assessments.view"
     ],
-    "position": 9
+    "position": 10
   },
   {
     "key": "assessments.submissions.view",
@@ -147,7 +194,7 @@ $catalogue$[
     "implies": [
       "assessments.assessments.view"
     ],
-    "position": 10
+    "position": 11
   },
   {
     "key": "assessments.submissions.review",
@@ -157,7 +204,99 @@ $catalogue$[
     "implies": [
       "assessments.submissions.view"
     ],
-    "position": 11
+    "position": 12
+  },
+  {
+    "key": "hiring.jobs.view",
+    "module": "hiring",
+    "label": "See jobs",
+    "description": "Open jobs, their pipelines, candidates' timelines and evaluations.",
+    "implies": [],
+    "position": 13
+  },
+  {
+    "key": "hiring.jobs.manage",
+    "module": "hiring",
+    "label": "Manage jobs",
+    "description": "Create jobs, change their steps, and open or close them.",
+    "implies": [
+      "hiring.jobs.view"
+    ],
+    "position": 14
+  },
+  {
+    "key": "hiring.workflows.manage",
+    "module": "hiring",
+    "label": "Manage workflows",
+    "description": "Write the workflow templates new jobs start from.",
+    "implies": [
+      "hiring.jobs.view"
+    ],
+    "position": 15
+  },
+  {
+    "key": "hiring.applications.manage",
+    "module": "hiring",
+    "label": "Move candidates",
+    "description": "Add candidates to jobs, move them between steps, reject or hire them. Adding new candidates also needs Manage candidates.",
+    "implies": [
+      "hiring.jobs.view"
+    ],
+    "position": 16
+  },
+  {
+    "key": "hiring.applications.evaluate",
+    "module": "hiring",
+    "label": "Evaluate candidates",
+    "description": "Mark candidates against a step's criteria.",
+    "implies": [
+      "hiring.jobs.view"
+    ],
+    "position": 17
+  },
+  {
+    "key": "interviews.interviews.view",
+    "module": "interviews",
+    "label": "See interviews",
+    "description": "See every interview and slot. Panel members always see their own.",
+    "implies": [],
+    "position": 18
+  },
+  {
+    "key": "interviews.interviews.manage",
+    "module": "interviews",
+    "label": "Schedule interviews",
+    "description": "Open slots, choose panels, postpone or cancel interviews, and record outcomes.",
+    "implies": [
+      "interviews.interviews.view"
+    ],
+    "position": 19
+  },
+  {
+    "key": "mailbox.messages.view",
+    "module": "mailbox",
+    "label": "Read the mailbox",
+    "description": "Read emails in the hiring inbox.",
+    "implies": [],
+    "position": 20
+  },
+  {
+    "key": "mailbox.messages.screen",
+    "module": "mailbox",
+    "label": "Screen emails",
+    "description": "Shortlist senders into jobs, reject, archive and reply. Shortlisting also needs Move candidates and Manage candidates.",
+    "implies": [
+      "mailbox.messages.view"
+    ],
+    "position": 21
+  },
+  {
+    "key": "mailbox.settings.manage",
+    "module": "mailbox",
+    "label": "Connect mailboxes",
+    "description": "Connect, pause and set the sending rate of mailboxes.",
+    "implies": [],
+    "position": 22
   }
 ]$catalogue$::jsonb
 );

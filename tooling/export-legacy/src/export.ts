@@ -9,8 +9,8 @@
  * Sections:
  *   identity     preset roles (permissions mapped; the old keys kept)
  *   assessments  each assessment's latest published version, as a draft
- *   mailbox      email templates (for Phase 2)
- *   hiring       workflow templates (for Phase 2)
+ *   notify       email templates
+ *   hiring       workflow templates
  *   documents    document templates (for Phase 3)
  * A section for a module that doesn't exist yet waits in the kit until it does.
  */
@@ -20,7 +20,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createClient } from "@supabase/supabase-js";
 import { KIT_FORMAT, starterKitSchema, type KitFile } from "@emlynk/platform/domain";
-import { toKitAssessment, toKitRoles, type NeededFile, type OldImage, type OldRole, type OldSnapshot } from "./transform";
+import { toKitAssessment, toKitRoles, toKitWorkflows, type NeededFile, type OldCriterion, type OldImage, type OldRole, type OldSnapshot, type OldStep, type OldWorkflow } from "./transform";
 
 const OLD_BUCKET = "assessment-materials";
 
@@ -81,9 +81,13 @@ for (const a of assessmentRows) {
 
 // Templates for later phases, kept as they are --------------------------------
 const emailTemplates = await all("email_templates", "id, name, subject, body, format");
-const workflowTemplates = await all<{ id: string }>("workflow_templates", "id, name, description, archived");
-const workflowSteps = await all<{ id: string; template_id: string }>("workflow_template_steps", "id, template_id, position, name, kind, email_template_id, assessment_id");
-const stepCriteria = await all<{ step_id: string }>("workflow_step_criteria", "id, step_id, position, description, marks");
+const workflowTemplates = toKitWorkflows(
+  await all<OldWorkflow>("workflow_templates", "id, name, description, archived"),
+  await all<OldStep>("workflow_template_steps", "id, template_id, position, name, kind, email_template_id, assessment_id, guide_md"),
+  await all<OldCriterion>("workflow_step_criteria", "id, step_id, position, description, marks"),
+  // Slugs as the kit writes them (toKitAssessment trims them the same way).
+  new Map(assessmentRows.map((a) => [a.id, a.slug.slice(0, 80).replace(/-+$/, "")])),
+);
 const documentTemplates = await all("document_templates", "id, doc_type, name, title, letterhead, body, requires_signature, active");
 
 // Files: download, hash, write --------------------------------------------------
@@ -112,13 +116,8 @@ const kit = starterKitSchema.parse({
   sections: {
     identity: { roles },
     assessments: { assessments: kitAssessments },
-    mailbox: { emailTemplates },
-    hiring: {
-      workflowTemplates: workflowTemplates.map((t) => ({
-        ...t,
-        steps: workflowSteps.filter((s) => s.template_id === t.id).map((s) => ({ ...s, criteria: stepCriteria.filter((c) => c.step_id === s.id) })),
-      })),
-    },
+    notify: { emailTemplates },
+    hiring: { workflows: workflowTemplates },
     documents: { documentTemplates },
   },
 });

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { UPLOAD_KIND_IDS, referencedImageIds } from "@emlynk/assessments/domain";
-import { toKitAssessment, toKitRoles, toUploadKinds, type OldSnapshot } from "../src/transform";
+import { toKitAssessment, toKitRoles, toKitWorkflows, toUploadKinds, type OldSnapshot } from "../src/transform";
 
 const ids = {
   task: "11111111-1111-4111-8111-111111111111",
@@ -108,5 +108,33 @@ describe("toKitRoles", () => {
       permissions: ["assessments.assessments.view", "assessments.submissions.review", "assessments.submissions.view"],
       legacyPermissions: ["assessments.view", "jobs.view", "submissions.score"],
     });
+  });
+});
+
+describe("toKitWorkflows", () => {
+  it("orders steps and criteria, maps assessments to slugs, and drops archived templates", () => {
+    const out = toKitWorkflows(
+      [
+        { id: "w1", name: "Engineering", description: null, archived: false },
+        { id: "w2", name: "Old", description: "", archived: true },
+      ],
+      [
+        { id: "s2", template_id: "w1", position: 2, name: "Test", kind: "assessment", email_template_id: "e1", assessment_id: "a1" },
+        { id: "s1", template_id: "w1", position: 1, name: "Screen", kind: "screening", email_template_id: null, assessment_id: null, guide_md: "Ask" },
+        { id: "s3", template_id: "w2", position: 1, name: "X", kind: "screening", email_template_id: null, assessment_id: null },
+      ],
+      [
+        { step_id: "s1", position: 2, description: "B", marks: "5" },
+        { step_id: "s1", position: 1, description: "A", marks: 3 },
+      ],
+      new Map([["a1", "frontend"]]),
+    );
+    expect(out).toHaveLength(1);
+    expect(out[0]!.steps.map((s) => s.name)).toEqual(["Screen", "Test"]);
+    expect(out[0]!.steps[0]!.criteria).toEqual([
+      { description: "A", marks: 3 },
+      { description: "B", marks: 5 },
+    ]);
+    expect(out[0]!.steps[1]).toMatchObject({ emailTemplateRef: "e1", assessmentSlug: "frontend", kind: "assessment" });
   });
 });

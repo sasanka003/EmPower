@@ -1,0 +1,47 @@
+{
+  "name": "@emlynk/hiring",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./manifest": "./src/manifest.ts",
+    "./domain": "./src/domain/index.ts",
+    "./web": "./src/web/index.ts",
+    "./system": "./src/server/system/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@emlynk/assessments": "workspace:*",
+    "@emlynk/auth": "workspace:*",
+    "@emlynk/core": "workspace:*",
+    "@emlynk/db": "workspace:*",
+    "@emlynk/identity": "workspace:*",
+    "@emlynk/jobs": "workspace:*",
+    "@emlynk/module-kit": "workspace:*",
+    "@emlynk/notify": "workspace:*",
+    "@emlynk/platform": "workspace:*",
+    "@emlynk/talent": "workspace:*",
+    "@emlynk/ui": "workspace:*",
+    "lucide-react": "catalog:",
+    "server-only": "catalog:",
+    "zod": "catalog:"
+  },
+  "peerDependencies": {
+    "next": "catalog:",
+    "react": "catalog:"
+  },
+  "devDependencies": {
+    "@emlynk/config": "workspace:*",
+    "@types/node": "^22",
+    "@types/react": "catalog:",
+    "next": "catalog:",
+    "react": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

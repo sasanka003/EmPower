@@ -112,3 +112,11 @@ export async function listAudit(ctx: AuthContext, input: { cursor?: string; limi
 function toRole(r: { id: string; key: string; name: string; description: string; permissions: string[]; is_system: boolean }): Role {
   return { id: r.id, key: r.key, name: r.name, description: r.description, permissions: r.permissions, isSystem: r.is_system };
 }
+
+/** Members' names by user id (for "who did this" in other modules' timelines). Falls back to their email. */
+export async function memberNames(ctx: AuthContext, userIds: readonly string[]): Promise<Map<string, string>> {
+  const ids = [...new Set(userIds)].filter(Boolean);
+  if (!ids.length) return new Map();
+  const rows = unwrap(await ctx.db.schema("identity").from("memberships").select("user_id, full_name, email").eq("organization_id", ctx.org.id).in("user_id", ids));
+  return new Map(rows.filter((r) => r.user_id).map((r) => [r.user_id!, r.full_name || r.email]));
+}

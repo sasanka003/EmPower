@@ -7,3 +7,4 @@ import "server-only";
 export { getAssessment, listAssessments, type Assessment, type AssessmentSummary } from "./server/queries";
 export { assessmentsTag } from "./server/services";
 export type { AssessmentStatus, Draft, Snapshot } from "./domain";
+export { assessmentIdsBySlug } from "./server/system";

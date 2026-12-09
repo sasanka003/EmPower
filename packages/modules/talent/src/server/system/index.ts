@@ -170,3 +170,32 @@ export async function activate(input: { orgId: string; token: string; password?:
   );
   return { email: candidate.email };
 }
+
+/**
+ * A link into the candidate portal for another module's email (a template's
+ * {{portal_link}}): sign-in for a candidate with an account, otherwise a
+ * one-time set-up link (and the candidate counts as invited).
+ */
+export async function portalLinkFor(input: { orgId: string; candidateId: string; createdBy: string | null }): Promise<string | null> {
+  const service = createServiceClient();
+  const [org, candidate] = await Promise.all([
+    service.schema("platform").from("organizations").select("slug").eq("id", input.orgId).single(),
+    candidateById(input.orgId, input.candidateId),
+  ]);
+  if (!candidate) return null;
+  const origin = portalOrigin(unwrap(org).slug);
+  if (candidate.auth_user_id) return `${origin}/login`;
+  const token = await issueAccessToken({ orgId: input.orgId, purpose: ACTIVATION_PURPOSE, subjectId: candidate.id, ttlDays: ACTIVATION_DAYS, createdBy: input.createdBy });
+  unwrap(
+    await service.schema("talent").from("candidates").update({ portal_invited_at: new Date().toISOString() }).eq("id", candidate.id).eq("organization_id", input.orgId),
+  );
+  return `${origin}/activate/${token}`;
+}
+
+/** Candidates' names by id, for lists another module has already authorized (an interviewer's own interviews). */
+export async function candidateNames(orgId: string, candidateIds: readonly string[]): Promise<Map<string, { firstName: string; lastName: string }>> {
+  const ids = [...new Set(candidateIds)];
+  if (!ids.length) return new Map();
+  const rows = unwrap(await createServiceClient().schema("talent").from("candidates").select("id, first_name, last_name").eq("organization_id", orgId).in("id", ids));
+  return new Map(rows.map((r) => [r.id, { firstName: r.first_name, lastName: r.last_name }]));
+}

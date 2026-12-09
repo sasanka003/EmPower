@@ -142,6 +142,21 @@ export async function issueAccessToken(input: {
   return token;
 }
 
+/** Revokes every unused link for a purpose and subject (a cancelled interview's pick-a-slot link). */
+export async function revokeAccessTokens(input: { orgId: string; purpose: string; subjectId: string }): Promise<void> {
+  unwrap(
+    await createServiceClient()
+      .schema("platform")
+      .from("access_tokens")
+      .update({ revoked_at: new Date().toISOString() })
+      .eq("organization_id", input.orgId)
+      .eq("purpose", input.purpose)
+      .eq("subject_id", input.subjectId)
+      .is("used_at", null)
+      .is("revoked_at", null),
+  );
+}
+
 const TOKEN_SHAPE = /^[A-Za-z0-9_-]{40,64}$/;
 
 /** The token's details if it is valid right now, without using it up (to show a page). */

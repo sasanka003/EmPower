@@ -241,6 +241,184 @@ isOneToOne: false
           CompositeTypes: {
             [_ in never]: never
           }
+        },"hiring": {
+          Tables: {
+            "application_events": {
+                  Row: {
+                    "actor_id": string | null,"application_id": string,"id": number,"occurred_at": string,"organization_id": string,"payload": NonNullable<Json>,"type": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actor_id"?: string | null,"application_id": string,"id"?: never,"occurred_at"?: string,"organization_id": string,"payload"?: NonNullable<Json>,"type": string
+                  }
+                  Update: {
+                    "actor_id"?: string | null,"application_id"?: string,"id"?: never,"occurred_at"?: string,"organization_id"?: string,"payload"?: NonNullable<Json>,"type"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "application_events_application_id_fkey"
+      columns: ["application_id"]
+isOneToOne: false
+      referencedRelation: "applications"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"applications": {
+                  Row: {
+                    "added_by": string | null,"candidate_id": string,"created_at": string,"id": string,"job_id": string,"moved_at": string,"notes": string,"organization_id": string,"source": string,"source_ref": NonNullable<Json>,"status": string,"step_id": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "added_by"?: string | null,"candidate_id": string,"created_at"?: string,"id"?: string,"job_id": string,"moved_at"?: string,"notes"?: string,"organization_id": string,"source"?: string,"source_ref"?: NonNullable<Json>,"status"?: string,"step_id"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "added_by"?: string | null,"candidate_id"?: string,"created_at"?: string,"id"?: string,"job_id"?: string,"moved_at"?: string,"notes"?: string,"organization_id"?: string,"source"?: string,"source_ref"?: NonNullable<Json>,"status"?: string,"step_id"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "applications_job_id_fkey"
+      columns: ["job_id"]
+isOneToOne: false
+      referencedRelation: "jobs"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "applications_step_id_fkey"
+      columns: ["step_id"]
+isOneToOne: false
+      referencedRelation: "job_steps"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"evaluations": {
+                  Row: {
+                    "application_id": string,"created_at": string,"evaluator_id": string,"id": string,"max_total": number,"notes": string,"organization_id": string,"scores": NonNullable<Json>,"step_id": string,"total": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "application_id": string,"created_at"?: string,"evaluator_id": string,"id"?: string,"max_total"?: number,"notes"?: string,"organization_id": string,"scores"?: NonNullable<Json>,"step_id": string,"total"?: number,"updated_at"?: string
+                  }
+                  Update: {
+                    "application_id"?: string,"created_at"?: string,"evaluator_id"?: string,"id"?: string,"max_total"?: number,"notes"?: string,"organization_id"?: string,"scores"?: NonNullable<Json>,"step_id"?: string,"total"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "evaluations_application_id_fkey"
+      columns: ["application_id"]
+isOneToOne: false
+      referencedRelation: "applications"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "evaluations_step_id_fkey"
+      columns: ["step_id"]
+isOneToOne: false
+      referencedRelation: "job_steps"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"job_steps": {
+                  Row: {
+                    "assessment_id": string | null,"criteria": NonNullable<Json>,"email_template_id": string | null,"guide_md": string,"id": string,"job_id": string,"kind": string,"name": string,"organization_id": string,"position": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "assessment_id"?: string | null,"criteria"?: NonNullable<Json>,"email_template_id"?: string | null,"guide_md"?: string,"id"?: string,"job_id": string,"kind"?: string,"name": string,"organization_id": string,"position": number
+                  }
+                  Update: {
+                    "assessment_id"?: string | null,"criteria"?: NonNullable<Json>,"email_template_id"?: string | null,"guide_md"?: string,"id"?: string,"job_id"?: string,"kind"?: string,"name"?: string,"organization_id"?: string,"position"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "job_steps_job_id_fkey"
+      columns: ["job_id"]
+isOneToOne: false
+      referencedRelation: "jobs"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"jobs": {
+                  Row: {
+                    "closed_at": string | null,"created_at": string,"created_by": string | null,"description": string,"id": string,"opened_at": string | null,"organization_id": string,"status": string,"template_id": string | null,"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "closed_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"description"?: string,"id"?: string,"opened_at"?: string | null,"organization_id": string,"status"?: string,"template_id"?: string | null,"title": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "closed_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"description"?: string,"id"?: string,"opened_at"?: string | null,"organization_id"?: string,"status"?: string,"template_id"?: string | null,"title"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "jobs_template_id_fkey"
+      columns: ["template_id"]
+isOneToOne: false
+      referencedRelation: "workflow_templates"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"template_steps": {
+                  Row: {
+                    "assessment_id": string | null,"criteria": NonNullable<Json>,"email_template_id": string | null,"guide_md": string,"id": string,"kind": string,"name": string,"organization_id": string,"position": number,"template_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "assessment_id"?: string | null,"criteria"?: NonNullable<Json>,"email_template_id"?: string | null,"guide_md"?: string,"id"?: string,"kind"?: string,"name": string,"organization_id": string,"position": number,"template_id": string
+                  }
+                  Update: {
+                    "assessment_id"?: string | null,"criteria"?: NonNullable<Json>,"email_template_id"?: string | null,"guide_md"?: string,"id"?: string,"kind"?: string,"name"?: string,"organization_id"?: string,"position"?: number,"template_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "template_steps_template_id_fkey"
+      columns: ["template_id"]
+isOneToOne: false
+      referencedRelation: "workflow_templates"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"workflow_templates": {
+                  Row: {
+                    "archived": boolean,"created_at": string,"created_by": string | null,"description": string,"id": string,"kit_ref": string | null,"name": string,"organization_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived"?: boolean,"created_at"?: string,"created_by"?: string | null,"description"?: string,"id"?: string,"kit_ref"?: string | null,"name": string,"organization_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "archived"?: boolean,"created_at"?: string,"created_by"?: string | null,"description"?: string,"id"?: string,"kit_ref"?: string | null,"name"?: string,"organization_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                }
+          }
+          Views: {
+            [_ in never]: never
+          }
+          Functions: {
+            "copy_template_steps":
+{ Args: { "p_job_id": string,"p_template_id": string }; Returns: number
+                           },
+"move_applications":
+{ Args: { "p_actor"?: string,"p_application_ids": (string)[],"p_job_id": string,"p_send_email"?: boolean,"p_step_id": string }; Returns: number
+                           },
+"save_job_steps":
+{ Args: { "p_job_id": string,"p_steps": Json }; Returns: undefined
+                           },
+"save_template_steps":
+{ Args: { "p_steps": Json,"p_template_id": string }; Returns: undefined
+                           },
+"step_counts":
+{ Args: { "p_job_id": string }; Returns: {
+              "n": number,"status": string,"step_id": string
+            }[]
+                           }
+          }
+          Enums: {
+            [_ in never]: never
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
         },"identity": {
           Tables: {
             "audit_log": {
@@ -321,6 +499,101 @@ isOneToOne: false
           CompositeTypes: {
             [_ in never]: never
           }
+        },"interviews": {
+          Tables: {
+            "interviews": {
+                  Row: {
+                    "application_id": string,"candidate_id": string,"created_at": string,"created_by": string | null,"ends_at": string | null,"ics_sequence": number,"id": string,"instructions": string,"job_id": string,"location": string,"meeting_url": string,"mode": string | null,"notes": string,"organization_id": string,"slot_id": string | null,"starts_at": string | null,"status": string,"step_id": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "application_id": string,"candidate_id": string,"created_at"?: string,"created_by"?: string | null,"ends_at"?: string | null,"ics_sequence"?: number,"id"?: string,"instructions"?: string,"job_id": string,"location"?: string,"meeting_url"?: string,"mode"?: string | null,"notes"?: string,"organization_id": string,"slot_id"?: string | null,"starts_at"?: string | null,"status"?: string,"step_id"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "application_id"?: string,"candidate_id"?: string,"created_at"?: string,"created_by"?: string | null,"ends_at"?: string | null,"ics_sequence"?: number,"id"?: string,"instructions"?: string,"job_id"?: string,"location"?: string,"meeting_url"?: string,"mode"?: string | null,"notes"?: string,"organization_id"?: string,"slot_id"?: string | null,"starts_at"?: string | null,"status"?: string,"step_id"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "interviews_slot_id_fkey"
+      columns: ["slot_id"]
+isOneToOne: false
+      referencedRelation: "slots"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"panel": {
+                  Row: {
+                    "interview_id": string,"organization_id": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "interview_id": string,"organization_id": string,"user_id": string
+                  }
+                  Update: {
+                    "interview_id"?: string,"organization_id"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "panel_interview_id_fkey"
+      columns: ["interview_id"]
+isOneToOne: false
+      referencedRelation: "interviews"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"slot_panel": {
+                  Row: {
+                    "organization_id": string,"slot_id": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "organization_id": string,"slot_id": string,"user_id": string
+                  }
+                  Update: {
+                    "organization_id"?: string,"slot_id"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "slot_panel_slot_id_fkey"
+      columns: ["slot_id"]
+isOneToOne: false
+      referencedRelation: "slots"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"slots": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"ends_at": string,"id": string,"instructions": string,"job_id": string,"location": string,"meeting_url": string,"mode": string,"organization_id": string,"starts_at": string,"status": string,"step_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"ends_at": string,"id"?: string,"instructions"?: string,"job_id": string,"location"?: string,"meeting_url"?: string,"mode": string,"organization_id": string,"starts_at": string,"status"?: string,"step_id"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"ends_at"?: string,"id"?: string,"instructions"?: string,"job_id"?: string,"location"?: string,"meeting_url"?: string,"mode"?: string,"organization_id"?: string,"starts_at"?: string,"status"?: string,"step_id"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
+                }
+          }
+          Views: {
+            [_ in never]: never
+          }
+          Functions: {
+            "book_slot":
+{ Args: { "p_interview_id": string,"p_slot_id": string }; Returns: undefined
+                           },
+"release":
+{ Args: { "p_cancel": boolean,"p_interview_id": string }; Returns: string
+                           }
+          }
+          Enums: {
+            [_ in never]: never
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
         },"jobs": {
           Tables: {
             "dead_letters": {
@@ -375,9 +648,99 @@ isOneToOne: false
           CompositeTypes: {
             [_ in never]: never
           }
+        },"mailbox": {
+          Tables: {
+            "accounts": {
+                  Row: {
+                    "address": string,"created_at": string,"created_by": string | null,"enabled": boolean,"id": string,"last_synced_at": string | null,"organization_id": string,"provider": string,"send_per_minute": number,"sync_error": string | null,"synced_until": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "address": string,"created_at"?: string,"created_by"?: string | null,"enabled"?: boolean,"id"?: string,"last_synced_at"?: string | null,"organization_id": string,"provider": string,"send_per_minute"?: number,"sync_error"?: string | null,"synced_until"?: string | null
+                  }
+                  Update: {
+                    "address"?: string,"created_at"?: string,"created_by"?: string | null,"enabled"?: boolean,"id"?: string,"last_synced_at"?: string | null,"organization_id"?: string,"provider"?: string,"send_per_minute"?: number,"sync_error"?: string | null,"synced_until"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"messages": {
+                  Row: {
+                    "account_id": string,"application_id": string | null,"attachments": NonNullable<Json>,"body_html": string | null,"body_text": string,"created_at": string,"from_email": string,"from_name": string,"id": string,"job_id": string | null,"organization_id": string,"provider_id": string,"provider_ref": NonNullable<Json>,"received_at": string,"screened_at": string | null,"screened_by": string | null,"snippet": string,"status": string,"subject": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "account_id": string,"application_id"?: string | null,"attachments"?: NonNullable<Json>,"body_html"?: string | null,"body_text"?: string,"created_at"?: string,"from_email": string,"from_name"?: string,"id"?: string,"job_id"?: string | null,"organization_id": string,"provider_id": string,"provider_ref"?: NonNullable<Json>,"received_at": string,"screened_at"?: string | null,"screened_by"?: string | null,"snippet"?: string,"status"?: string,"subject"?: string
+                  }
+                  Update: {
+                    "account_id"?: string,"application_id"?: string | null,"attachments"?: NonNullable<Json>,"body_html"?: string | null,"body_text"?: string,"created_at"?: string,"from_email"?: string,"from_name"?: string,"id"?: string,"job_id"?: string | null,"organization_id"?: string,"provider_id"?: string,"provider_ref"?: NonNullable<Json>,"received_at"?: string,"screened_at"?: string | null,"screened_by"?: string | null,"snippet"?: string,"status"?: string,"subject"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "messages_account_id_fkey"
+      columns: ["account_id"]
+isOneToOne: false
+      referencedRelation: "accounts"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"outbox": {
+                  Row: {
+                    "account_id": string,"attempts": number,"body_text": string,"created_at": string,"created_by": string | null,"error": string | null,"html": string,"id": string,"message_id": string | null,"organization_id": string,"sent_at": string | null,"status": string,"subject": string,"to_email": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "account_id": string,"attempts"?: number,"body_text": string,"created_at"?: string,"created_by"?: string | null,"error"?: string | null,"html": string,"id"?: string,"message_id"?: string | null,"organization_id": string,"sent_at"?: string | null,"status"?: string,"subject": string,"to_email": string
+                  }
+                  Update: {
+                    "account_id"?: string,"attempts"?: number,"body_text"?: string,"created_at"?: string,"created_by"?: string | null,"error"?: string | null,"html"?: string,"id"?: string,"message_id"?: string | null,"organization_id"?: string,"sent_at"?: string | null,"status"?: string,"subject"?: string,"to_email"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "outbox_account_id_fkey"
+      columns: ["account_id"]
+isOneToOne: false
+      referencedRelation: "accounts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "outbox_message_id_fkey"
+      columns: ["message_id"]
+isOneToOne: false
+      referencedRelation: "messages"
+      referencedColumns: ["id"]
+    }
+                  ]
+                }
+          }
+          Views: {
+            [_ in never]: never
+          }
+          Functions: {
+            [_ in never]: never
+          }
+          Enums: {
+            [_ in never]: never
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
         },"notify": {
           Tables: {
-            "notifications": {
+            "email_templates": {
+                  Row: {
+                    "body": string,"created_at": string,"created_by": string | null,"format": string,"id": string,"kit_ref": string | null,"name": string,"organization_id": string,"revision": number,"subject": string,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body": string,"created_at"?: string,"created_by"?: string | null,"format"?: string,"id"?: string,"kit_ref"?: string | null,"name": string,"organization_id": string,"revision"?: number,"subject": string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "body"?: string,"created_at"?: string,"created_by"?: string | null,"format"?: string,"id"?: string,"kit_ref"?: string | null,"name"?: string,"organization_id"?: string,"revision"?: number,"subject"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"notifications": {
                   Row: {
                     "body": string,"created_at": string,"id": string,"kind": string,"link": string | null,"organization_id": string,"read_at": string | null,"recipient_id": string,"title": string
                   }
@@ -753,11 +1116,23 @@ export const Constants = {
           Enums: {
             
           }
+        },"hiring": {
+          Enums: {
+            
+          }
         },"identity": {
           Enums: {
             
           }
+        },"interviews": {
+          Enums: {
+            
+          }
         },"jobs": {
+          Enums: {
+            
+          }
+        },"mailbox": {
           Enums: {
             
           }

@@ -132,3 +132,42 @@ export function toKitAssessment(slug: string, snapshot: OldSnapshot, images: Rea
   const assessment = kitAssessmentSchema.parse({ slug: slug.slice(0, 80).replace(/-+$/, ""), title: snapshot.title.slice(0, 200), draft });
   return { assessment, files };
 }
+
+export type OldWorkflow = { id: string; name: string; description: string | null; archived: boolean };
+export type OldStep = { id: string; template_id: string; position: number; name: string; kind: string; email_template_id: string | null; assessment_id: string | null; guide_md?: string | null };
+export type OldCriterion = { step_id: string; position: number; description: string; marks: number | string };
+
+/**
+ * Workflow templates for hiring's kit section: steps in order, the email
+ * template by its old id (notify keeps it as kit_ref) and the assessment by
+ * slug. Archived templates are left out.
+ */
+export function toKitWorkflows(
+  workflows: readonly OldWorkflow[],
+  steps: readonly OldStep[],
+  criteria: readonly OldCriterion[],
+  assessmentSlugs: ReadonlyMap<string, string>,
+) {
+  return workflows
+    .filter((w) => !w.archived)
+    .map((w) => ({
+      id: w.id,
+      name: w.name,
+      description: w.description ?? "",
+      steps: steps
+        .filter((s) => s.template_id === w.id)
+        .sort((a, b) => a.position - b.position)
+        .map((s) => ({
+          name: s.name,
+          kind: s.kind,
+          emailTemplateRef: s.email_template_id,
+          assessmentSlug: s.assessment_id ? (assessmentSlugs.get(s.assessment_id) ?? null) : null,
+          guideMd: s.guide_md ?? "",
+          criteria: criteria
+            .filter((c) => c.step_id === s.id)
+            .sort((a, b) => a.position - b.position)
+            .map((c) => ({ description: c.description, marks: Number(c.marks) })),
+        })),
+    }))
+    .filter((w) => w.steps.length > 0);
+}

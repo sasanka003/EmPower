@@ -2,7 +2,7 @@
 
 This file is the source of truth for what is built and what comes next. When a phase item changes state, update this file in the same change.
 
-The design behind the roadmap is in [architecture.md](architecture.md) and the [ADRs](adr/README.md). Status was last checked against the code on 2026-12-08.
+The design behind the roadmap is in [architecture.md](architecture.md) and the [ADRs](adr/README.md). Status was last checked against the code on 2026-12-09.
 
 **Status key**
 
@@ -20,7 +20,7 @@ The design behind the roadmap is in [architecture.md](architecture.md) and the [
 |---|---|---|
 | 0: Foundations | Monorepo, CI, kernel modules, auth, proxy, shell, jobs, generator, console | ✅ Done (committed `d92a7a9` on `main`) |
 | 1: Talent, assessments, starter kit | Files, candidates and portal, assessment builder, taking flow, AI scoring, EMLYNK starter kit | 🟡 In progress (on branch `phase-1`, not committed) |
-| 2: Hiring, interviews, mailbox | Workflows, jobs, applications, evaluations, slot links, mailbox jobs | ⬜ |
+| 2: Hiring, interviews, mailbox | Workflows, jobs, applications, evaluations, slot links, mailbox jobs | 🟡 Exit criterion passes locally; Zoho not yet run against a live account (on branch `phase-1`, not committed) |
 | 3: Documents, people, onboarding, leave | E-sign, hire → employee, details forms, leave approvals | ⬜ |
 | 4: Payroll, API v1, mobile release 1 | Payroll jobs, Hono `/api/v1` with OpenAPI, Expo app for employees | ⬜ |
 | 5: Mobile release 2, second tenant | Manager and interviewer mobile, custom domains, per-org credentials, limits | ⬜ |
@@ -73,21 +73,21 @@ The design behind the roadmap is in [architecture.md](architecture.md) and the [
 
 **Left for Phase 1:** run the export against the old database and load the EMLYNK kit; re-run the exit criterion with a Gemini key that has quota.
 
-## Phase 2: Hiring, interviews, mailbox ⬜
+## Phase 2: Hiring, interviews, mailbox 🟡
 
 Workflows (from imported templates), jobs, applications and evaluations, with pagination. Bulk actions and mailbox replies run as jobs. Pick-a-slot links are revocable.
 
-**Exit:** a real job runs from start to finish. Nothing loops in the browser. The mailbox works with the tab closed.
+**Exit:** a real job runs from start to finish. Nothing loops in the browser. The mailbox works with the tab closed. **Met locally** (`hiring.spec.ts`, Mailpit as the mailbox). Still to do: connect the production Zoho mailbox (`ZOHO_*` settings) and run one sync and one reply against it.
 
 | # | Item | State | Notes |
 |---|---|---|---|
-| 1 | Email templates in `notify` | ⬜ | Per-org templates with `{{placeholders}}`, a pure renderer, a staff page, and the kit's `notify` section (renamed from `mailbox` in the export). Kernel, so hiring and interviews can send them without depending on the mailbox |
-| 2 | `hiring`: workflow templates, jobs, applications | ⬜ | Templates (and kit import) → a job copies its steps and criteria. Applications move through steps; entering a step publishes `hiring.application_moved`, and the step's template email is queued. Paginated pipeline per step. Bulk moves run as a job |
-| 3 | `hiring`: evaluations | ⬜ | Per evaluator, per step, against the step's criteria |
-| 4 | Assessment steps | ⬜ | `assessments` subscribes to `hiring.application_moved` and invites the candidate |
-| 5 | `interviews` | ⬜ | Slots, panels, guides. Revocable pick-a-slot links (`platform.access_tokens`), no double booking, `.ics` invitations, postpone, cancel, completed and no-show |
-| 6 | `mailbox` | ⬜ | A provider interface (Zoho in production; Mailpit locally). A sync job fetches the inbox on a schedule; screening shortlists emails into jobs or rejects them; replies and new emails go through a rate-limited send queue |
-| 7 | Playwright: a job from start to finish; the mailbox with the tab closed | ⬜ | The exit criterion |
+| 1 | Email templates in `notify` | ✅ | Per-org templates with `{{placeholders}}`, a pure renderer, a staff page, and the kit's `notify` section (renamed from `mailbox` in the export). Kernel, so hiring and interviews can send them without depending on the mailbox. Rich-text bodies are sanitized on save and on send. Imported templates keep their kit id (`kit_ref`) so workflow steps can find them |
+| 2 | `hiring`: workflow templates, jobs, applications | ✅ | Templates (and kit import) → a job copies its steps and criteria. Applications move through steps; entering a step publishes `hiring.application_moved`, and the step's template email is queued. Paginated pipeline per step. Bulk moves (over 25) run as a job. `hiring.move_applications` does the move, the timeline and the event in one transaction. The kit import waits (up to 20 rounds) for the kit's notify and assessments parts so steps keep their email template and assessment |
+| 3 | `hiring`: evaluations | ✅ | Per evaluator, per step, against the step's criteria. Totals are checked in `domain/evaluation.ts`; RLS limits writes to your own evaluation |
+| 4 | Assessment steps | ✅ | `assessments` subscribes to `hiring.application_moved`, invites the candidate and sends the step's template with `{{assessment_link}}` (or the portal invitation). It publishes `assessments.candidate_invited`, which hiring writes on the timeline. Assessments can't depend on hiring (hiring optionally depends on assessments), so they talk through events |
+| 5 | `interviews` | ✅ | Slots (back to back, in the org's time zone) with a panel; guides come from the step. An application entering an interview step gets an interview and a personal pick-a-time link (`platform.access_tokens`, used up on booking, revoked on cancel) at `/c/<org>/interviews/<token>`. `interviews.book_slot` locks the slot, and a partial unique index makes double booking impossible. `.ics` REQUEST/CANCEL with a stable UID and rising SEQUENCE (email attachments added to `notify_email`). Postpone, cancel, completed, no-show. Panel members see their own interviews without the view permission. Timeline entries go to hiring through `interviews.updated` |
+| 6 | `mailbox` | 🟡 | A provider interface (`server/system/providers`: Mailpit locally, Zoho in production from `ZOHO_*` settings). pg_cron queues one `mailbox_sync` per enabled mailbox every five minutes (`private.queue_mailbox_syncs`), or "Check now". Bodies are sanitized on sync, and redeliveries are skipped by `(account_id, provider_id)`. Screening shortlists senders into a job (new people become candidates), rejects (optionally with a template reply) or archives. Replies go through `mailbox.outbox` and the `mailbox_send` queue, spread to each mailbox's `send_per_minute`. pgTAP `90_mailbox_tenancy`. **The Zoho provider was written from Zoho's API docs and has not run against a live account** |
+| 7 | Playwright: a job from start to finish; the mailbox with the tab closed | ✅ | `hiring.spec.ts`. Job: workflow → job → candidate → evaluation → slots → the candidate books from the emailed link (portal, no sign-in) → `.ics` confirmation → completed → offer → hired, with the timeline checked. Mailbox: emails dropped into Mailpit, synced by the worker after the tab is closed, one shortlisted into a job, one answered; the reply is sent by the worker with no tab open |
 
 ## Phase 3: Documents, people, onboarding, leave ⬜
 

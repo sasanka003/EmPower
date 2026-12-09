@@ -8,6 +8,17 @@ export const emailJob = z.object({
   html: z.string().min(1).max(500_000),
   text: z.string().min(1).max(100_000),
   replyTo: z.email().optional(),
+  /** Small text attachments, such as a calendar invitation (.ics). */
+  attachments: z
+    .array(
+      z.object({
+        filename: z.string().regex(/^[\w.-]{1,80}$/),
+        content: z.string().max(50_000),
+        contentType: z.string().max(100).optional(),
+      }),
+    )
+    .max(3)
+    .optional(),
 });
 export type EmailJob = z.infer<typeof emailJob>;
 
@@ -22,3 +33,4 @@ export function safeNotificationLink(link: string | null | undefined): string | 
   const path = link.replace(/^\/+/, "");
   return /^[a-z0-9][a-z0-9/_\-?=&.]*$/i.test(path) ? path : null;
 }
+export * from "./templates";

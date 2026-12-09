@@ -30,6 +30,8 @@ function transport() {
 }
 
 export type OutgoingEmail = {
+  /** Defaults to EMAIL_FROM. The mailbox sends replies from its own address. */
+  from?: string;
   to: string;
   subject: string;
   html: string;
@@ -48,6 +50,12 @@ export async function sendEmail(message: OutgoingEmail): Promise<boolean> {
     logger.warn("smtp not configured; email skipped", { subject: message.subject });
     return false;
   }
-  await t.sendMail({ from, ...message });
+  await t.sendMail({ ...message, from: message.from ?? from });
   return true;
+}
+
+/** The bare address mail is sent from (EMAIL_FROM without its display name), e.g. for a calendar invitation's organizer. */
+export function senderEmail(): string {
+  const from = envSchema.parse(process.env).EMAIL_FROM;
+  return /<([^>]+)>/.exec(from)?.[1] ?? from;
 }

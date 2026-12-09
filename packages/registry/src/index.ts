@@ -1,5 +1,8 @@
 import { createRegistry } from "@emlynk/module-kit";
 import { assessmentsManifest } from "@emlynk/assessments/manifest";
+import { hiringManifest } from "@emlynk/hiring/manifest";
+import { interviewsManifest } from "@emlynk/interviews/manifest";
+import { mailboxManifest } from "@emlynk/mailbox/manifest";
 import { talentManifest } from "@emlynk/talent/manifest";
 import { filesManifest } from "@emlynk/files/manifest";
 import { identityManifest } from "@emlynk/identity/manifest";
@@ -23,4 +26,7 @@ export const registry = createRegistry([
   // documents, people, onboarding, leave, payroll
   talentManifest,
   assessmentsManifest,
+  hiringManifest,
+  interviewsManifest,
+  mailboxManifest,
 ]);

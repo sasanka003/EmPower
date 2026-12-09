@@ -9,5 +9,5 @@ import { emailJob } from "../../domain";
  */
 export default async function handle(payload: unknown): Promise<void> {
   const job = emailJob.parse(payload);
-  await sendEmail({ to: job.to, subject: job.subject, html: job.html, text: job.text, replyTo: job.replyTo });
+  await sendEmail({ to: job.to, subject: job.subject, html: job.html, text: job.text, replyTo: job.replyTo, attachments: job.attachments });
 }

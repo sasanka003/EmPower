@@ -72,5 +72,10 @@ export const assessmentsManifest = defineModule({
     // One task's AI score.
     { queue: "assessments_score", handler: () => import("./server/handlers/score"), maxAttempts: 4, batchSize: 3, timeoutMs: 40_000 },
   ],
-  subscribes: [{ event: "platform.starter_kit_applied", handler: () => import("./server/handlers/starter-kit") }],
+  emits: ["assessments.candidate_invited"],
+  subscribes: [
+    { event: "platform.starter_kit_applied", handler: () => import("./server/handlers/starter-kit") },
+    // A candidate entering a hiring step of kind "assessment" is invited to its assessment.
+    { event: "hiring.application_moved", handler: () => import("./server/handlers/application-moved") },
+  ],
 });
